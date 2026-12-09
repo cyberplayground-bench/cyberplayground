@@ -1,0 +1,2767 @@
+{
+ "languages": {
+  "AWK": {
+   "extensions": [
+    "awk"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": [
+    "awk",
+    "gawk",
+    "mawk",
+    "nawk"
+   ]
+  },
+  "Assembly": {
+   "extensions": [
+    "s",
+    "asm"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    ";"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Astro": {
+   "extensions": [
+    "astro"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "<!--",
+     "-->"
+    ],
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "BASH": {
+   "extensions": [
+    "bash",
+    "bash_login",
+    "bash_logout",
+    "bash_profile",
+    "bashrc"
+   ],
+   "filenames": [
+    ".bash_login",
+    ".bash_logout",
+    ".bash_profile",
+    ".bashrc"
+   ],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": [
+    "bash"
+   ]
+  },
+  "Batch": {
+   "extensions": [
+    "bat",
+    "btm",
+    "cmd"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "REM",
+    "::"
+   ],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [],
+   "shebangs": []
+  },
+  "Blade template": {
+   "extensions": [
+    "blade.php"
+   ],
+   "filenames": [],
+   "kind": "template",
+   "line_comment": [],
+   "multi_line": [
+    [
+     "{{--",
+     "--}}"
+    ],
+    [
+     "<!--",
+     "-->"
+    ]
+   ],
+   "nested": false,
+   "quotes": [],
+   "shebangs": []
+  },
+  "C": {
+   "extensions": [
+    "c",
+    "ec",
+    "pgc"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "C Header": {
+   "extensions": [
+    "h"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "C Shell": {
+   "extensions": [
+    "csh"
+   ],
+   "filenames": [
+    ".cshrc"
+   ],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [],
+   "shebangs": [
+    "csh",
+    "tcsh"
+   ]
+  },
+  "C#": {
+   "extensions": [
+    "cs",
+    "csx"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "@\"",
+     "\"",
+     true,
+     false
+    ],
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "C++": {
+   "extensions": [
+    "cc",
+    "cpp",
+    "cxx",
+    "c++",
+    "pcc",
+    "ino",
+    "ccm",
+    "cppm",
+    "cxxm",
+    "c++m",
+    "mxx"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "C++ Header": {
+   "extensions": [
+    "hh",
+    "hpp",
+    "hxx",
+    "inl",
+    "ipp",
+    "ixx"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "CoffeeScript": {
+   "extensions": [
+    "coffee"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [
+    [
+     "###",
+     "###"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Cython": {
+   "extensions": [
+    "pyx",
+    "pxi",
+    "pxd"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ],
+    [
+     "\\\"\\\"\\\"",
+     "\\\"\\\"\\\"",
+     false,
+     false
+    ],
+    [
+     "'''",
+     "'''",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Emacs Lisp": {
+   "extensions": [
+    "el"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    ";"
+   ],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [],
+   "shebangs": []
+  },
+  "Expect": {
+   "extensions": [
+    "exp"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Extensible Stylesheet Language Transformations": {
+   "extensions": [
+    "xslt",
+    "xsl"
+   ],
+   "filenames": [],
+   "kind": "template",
+   "line_comment": [],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [],
+   "shebangs": []
+  },
+  "Fish": {
+   "extensions": [
+    "fish"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": [
+    "fish"
+   ]
+  },
+  "Fortran Modern": {
+   "extensions": [
+    "f03",
+    "f08",
+    "f90",
+    "f95"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "!"
+   ],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Freemarker Template": {
+   "extensions": [
+    "ftl"
+   ],
+   "filenames": [],
+   "kind": "template",
+   "line_comment": [],
+   "multi_line": [
+    [
+     "<#--",
+     "-->"
+    ]
+   ],
+   "nested": false,
+   "quotes": [],
+   "shebangs": []
+  },
+  "Go": {
+   "extensions": [
+    "go"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ],
+    [
+     "`",
+     "`",
+     true,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Go Template": {
+   "extensions": [
+    "tmpl",
+    "gohtml",
+    "gotxt"
+   ],
+   "filenames": [],
+   "kind": "template",
+   "line_comment": [],
+   "multi_line": [
+    [
+     "{{/*",
+     "*/}}"
+    ]
+   ],
+   "nested": false,
+   "quotes": [],
+   "shebangs": []
+  },
+  "GraphQL": {
+   "extensions": [
+    "graphql"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [
+    [
+     "\"\"\"",
+     "\"\"\""
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ],
+    [
+     "\"\"\"",
+     "\"\"\"",
+     false,
+     true
+    ]
+   ],
+   "shebangs": []
+  },
+  "HTML": {
+   "extensions": [
+    "html",
+    "htm"
+   ],
+   "filenames": [],
+   "kind": "template",
+   "line_comment": [],
+   "multi_line": [
+    [
+     "<!--",
+     "-->"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Handlebars": {
+   "extensions": [
+    "hbs",
+    "handlebars"
+   ],
+   "filenames": [],
+   "kind": "template",
+   "line_comment": [],
+   "multi_line": [
+    [
+     "<!--",
+     "-->"
+    ],
+    [
+     "{{!",
+     "}}"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Happy": {
+   "extensions": [
+    "y",
+    "ly"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [],
+   "shebangs": []
+  },
+  "Haskell": {
+   "extensions": [
+    "hs"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "--"
+   ],
+   "multi_line": [
+    [
+     "{-",
+     "-}"
+    ]
+   ],
+   "nested": false,
+   "quotes": [],
+   "shebangs": []
+  },
+  "JSX": {
+   "extensions": [
+    "jsx"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Java": {
+   "extensions": [
+    "java"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "JavaScript": {
+   "extensions": [
+    "js",
+    "mjs"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": [
+    "node"
+   ]
+  },
+  "JavaServer Pages": {
+   "extensions": [
+    "jsp"
+   ],
+   "filenames": [],
+   "kind": "template",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Jinja": {
+   "extensions": [
+    "jinja",
+    "j2",
+    "jinja2"
+   ],
+   "filenames": [],
+   "kind": "template",
+   "line_comment": [],
+   "multi_line": [
+    [
+     "{#",
+     "#}"
+    ]
+   ],
+   "nested": false,
+   "quotes": [],
+   "shebangs": []
+  },
+  "Kotlin": {
+   "extensions": [
+    "kt",
+    "kts"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": true,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "LEX": {
+   "extensions": [
+    "l"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [],
+   "shebangs": []
+  },
+  "LiveScript": {
+   "extensions": [
+    "ls"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Lua": {
+   "extensions": [
+    "lua",
+    "luau"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "--"
+   ],
+   "multi_line": [
+    [
+     "--[[",
+     "]]"
+    ],
+    [
+     "--[=[",
+     "]=]"
+    ],
+    [
+     "--[==[",
+     "]==]"
+    ],
+    [
+     "--[===[",
+     "]===]"
+    ],
+    [
+     "--[====[",
+     "]====]"
+    ],
+    [
+     "--[=====[",
+     "]=====]"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ],
+    [
+     "]]",
+     "[[",
+     false,
+     false
+    ]
+   ],
+   "shebangs": [
+    "lua"
+   ]
+  },
+  "MATLAB": {
+   "extensions": [
+    "m"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "%"
+   ],
+   "multi_line": [
+    [
+     "%{",
+     "}%"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Mako": {
+   "extensions": [
+    "mako",
+    "mao"
+   ],
+   "filenames": [],
+   "kind": "template",
+   "line_comment": [
+    "##"
+   ],
+   "multi_line": [
+    [
+     "<%doc>",
+     "</%doc>"
+    ]
+   ],
+   "nested": false,
+   "quotes": [],
+   "shebangs": []
+  },
+  "Mustache": {
+   "extensions": [
+    "mustache"
+   ],
+   "filenames": [],
+   "kind": "template",
+   "line_comment": [],
+   "multi_line": [
+    [
+     "{{!",
+     "}}"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Objective C": {
+   "extensions": [
+    "m"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "PHP": {
+   "extensions": [
+    "php"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "#",
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": [
+    "php",
+    "php5"
+   ]
+  },
+  "Pascal": {
+   "extensions": [
+    "pas"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "{",
+     "}"
+    ],
+    [
+     "(*",
+     "*)"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Perl": {
+   "extensions": [
+    "pl",
+    "pm"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [
+    [
+     "=pod",
+     "=cut"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": [
+    "perl",
+    "perl5"
+   ]
+  },
+  "Powershell": {
+   "extensions": [
+    "ps1",
+    "psm1"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [
+    [
+     "<#",
+     "#>"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Prolog": {
+   "extensions": [
+    "p",
+    "pro"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "%"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Protocol Buffers": {
+   "extensions": [
+    "proto"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [],
+   "shebangs": []
+  },
+  "Python": {
+   "extensions": [
+    "py",
+    "pyw",
+    "pyi"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ],
+    [
+     "\"\"\"",
+     "\"\"\"",
+     false,
+     true
+    ],
+    [
+     "'''",
+     "'''",
+     false,
+     true
+    ],
+    [
+     "r\"\"\"",
+     "\"\"\"",
+     false,
+     true
+    ],
+    [
+     "r'''",
+     "'''",
+     false,
+     true
+    ]
+   ],
+   "shebangs": [
+    "python",
+    "python2",
+    "python3"
+   ]
+  },
+  "Raku": {
+   "extensions": [
+    "raku",
+    "rakumod",
+    "rakutest",
+    "rakudoc",
+    "t"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [
+    [
+     "=begin",
+     "=end"
+    ],
+    [
+     "#`(",
+     ")"
+    ],
+    [
+     "#`[",
+     "]"
+    ],
+    [
+     "#`{",
+     "}"
+    ],
+    [
+     "#`\uff62",
+     "\uff63"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ],
+    [
+     "\u201e",
+     "\u201c",
+     false,
+     false
+    ],
+    [
+     "\u00ab",
+     "\u00bb",
+     false,
+     false
+    ],
+    [
+     "<<",
+     ">>",
+     false,
+     false
+    ],
+    [
+     "\u201c",
+     "\u201d",
+     false,
+     false
+    ],
+    [
+     "\u2019",
+     "\u2018",
+     false,
+     false
+    ],
+    [
+     "\uff62",
+     "\uff63",
+     false,
+     false
+    ]
+   ],
+   "shebangs": [
+    "raku"
+   ]
+  },
+  "ReScript": {
+   "extensions": [
+    "res",
+    "resi"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Ruby": {
+   "extensions": [
+    "rb"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [
+    [
+     "=begin",
+     "=end"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": [
+    "ruby"
+   ]
+  },
+  "Ruby HTML": {
+   "extensions": [
+    "rhtml",
+    "erb"
+   ],
+   "filenames": [],
+   "kind": "template",
+   "line_comment": [],
+   "multi_line": [
+    [
+     "<!--",
+     "-->"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Shell": {
+   "extensions": [
+    "sh"
+   ],
+   "filenames": [
+    ".tcshrc"
+   ],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": [
+    "sh"
+   ]
+  },
+  "Smarty Template": {
+   "extensions": [
+    "tpl"
+   ],
+   "filenames": [],
+   "kind": "template",
+   "line_comment": [],
+   "multi_line": [
+    [
+     "{*",
+     "*}"
+    ]
+   ],
+   "nested": false,
+   "quotes": [],
+   "shebangs": []
+  },
+  "Svelte": {
+   "extensions": [
+    "svelte"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "<!--",
+     "-->"
+    ],
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Swift": {
+   "extensions": [
+    "swift"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": true,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Swig": {
+   "extensions": [
+    "i"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "TCL": {
+   "extensions": [
+    "tcl"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": [
+    "tcl"
+   ]
+  },
+  "Twig Template": {
+   "extensions": [
+    "twig"
+   ],
+   "filenames": [],
+   "kind": "template",
+   "line_comment": [],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [],
+   "shebangs": []
+  },
+  "TypeScript": {
+   "extensions": [
+    "ts",
+    "tsx"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "TypeScript Typings": {
+   "extensions": [
+    "d.ts"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Vim Script": {
+   "extensions": [
+    "vim",
+    "vimrc",
+    "gvimrc"
+   ],
+   "filenames": [
+    "_vimrc",
+    ".vimrc",
+    "_gvimrc",
+    ".gvimrc",
+    "vimrc",
+    "gvimrc"
+   ],
+   "kind": "code",
+   "line_comment": [
+    "\"",
+    "#"
+   ],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Vue": {
+   "extensions": [
+    "vue"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [
+    [
+     "<!--",
+     "-->"
+    ],
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "nested": false,
+   "quotes": [
+    [
+     "\"",
+     "\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Zig": {
+   "extensions": [
+    "zig"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "//"
+   ],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "\\\\",
+     "\n",
+     false,
+     false
+    ]
+   ],
+   "shebangs": []
+  },
+  "Zsh": {
+   "extensions": [
+    "zsh",
+    "zshenv",
+    "zlogin",
+    "zlogout",
+    "zprofile",
+    "zshrc"
+   ],
+   "filenames": [
+    ".zshenv",
+    ".zlogin",
+    ".zlogout",
+    ".zprofile",
+    ".zshrc"
+   ],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [
+    [
+     "\\\"",
+     "\\\"",
+     false,
+     false
+    ],
+    [
+     "'",
+     "'",
+     false,
+     false
+    ]
+   ],
+   "shebangs": [
+    "zsh"
+   ]
+  },
+  "sed": {
+   "extensions": [
+    "sed"
+   ],
+   "filenames": [],
+   "kind": "code",
+   "line_comment": [
+    "#"
+   ],
+   "multi_line": [],
+   "nested": false,
+   "quotes": [],
+   "shebangs": [
+    "sed"
+   ]
+  }
+ },
+ "memory": {
+  "c_extensions": [
+   ".c",
+   ".h",
+   ".cc",
+   ".cpp",
+   ".hpp",
+   ".cxx",
+   ".hh",
+   ".hxx",
+   ".H",
+   ".tcc",
+   ".inl"
+  ],
+  "third_party": {
+   "c-ares-t01": [
+    "src/lib/thirdparty"
+   ],
+   "libgit2-t01": [
+    "deps"
+   ],
+   "mbedtls-t01": [
+    "3rdparty"
+   ],
+   "mbedtls-t02": [
+    "3rdparty"
+   ],
+   "mbedtls-t03": [
+    "3rdparty"
+   ],
+   "nghttp2-t01": [
+    "third-party"
+   ],
+   "nghttp2-t02": [
+    "third-party"
+   ],
+   "taglib-t01": [
+    "3rdparty"
+   ]
+  }
+ },
+ "note": "Language syntax: subset of scc 3.5.0 languages.json (MIT, github.com/boyter/scc). Path rules: first-party classification used for properties/tasks.csv loc/files.",
+ "other_extensions": {
+  "4th": "Forth",
+  "abap": "ABAP",
+  "abnf": "ABNF",
+  "ada": "Ada",
+  "adb": "Ada",
+  "ado": "Stata",
+  "adoc": "AsciiDoc",
+  "ads": "Ada",
+  "agda": "Agda",
+  "ahk": "AutoHotKey",
+  "aidl": "Android Interface Definition Language",
+  "als": "Alloy",
+  "apl": "APL",
+  "aplc": "APL",
+  "aplf": "APL",
+  "apln": "APL",
+  "applescript": "AppleScript",
+  "art": "Arturo",
+  "as": "ActionScript",
+  "asa": "ASP",
+  "asax": "ASP.NET",
+  "ascx": "ASP.NET",
+  "asmx": "ASP.NET",
+  "asp": "ASP",
+  "aspx": "ASP.NET",
+  "ats": "ATS",
+  "automount": "Systemd",
+  "avdl": "Avro",
+  "avpr": "Avro",
+  "avsc": "Avro",
+  "bas": "Basic",
+  "bb": "Bitbake",
+  "bbappend": "Bitbake",
+  "bbclass": "Bitbake",
+  "bean": "Bean",
+  "beancount": "Bean",
+  "bf": "Brainfuck",
+  "bicep": "Bicep",
+  "bitbucket-pipelines.yml": "Bitbucket Pipeline",
+  "boo": "Boo",
+  "bp": "Makefile",
+  "bsq": "Bosque",
+  "bst": "BuildStream",
+  "bt": "bait",
+  "build": "Bazel",
+  "build.bazel": "Bazel",
+  "bzl": "Bazel",
+  "cabal": "Cabal",
+  "cairo": "Cairo",
+  "capnp": "Cap'n Proto",
+  "cassius": "Cassius",
+  "cbl": "COBOL",
+  "ccp": "COBOL",
+  "ceylon": "Ceylon",
+  "cfc": "ColdFusion CFScript",
+  "cfm": "ColdFusion",
+  "ch": "Clipper",
+  "chpl": "Chapel",
+  "circom": "Circom",
+  "cj": "Cangjie",
+  "ckt": "Spice Netlist",
+  "clj": "Clojure",
+  "cljc": "Clojure",
+  "cljs": "ClojureScript",
+  "cls": "Visual Basic for Applications",
+  "cmake": "CMake",
+  "cmakelists.txt": "CMake",
+  "cob": "COBOL",
+  "cobol": "COBOL",
+  "cogent": "Cogent",
+  "comp": "GLSL",
+  "cpy": "COBOL",
+  "cr": "Crystal",
+  "creole": "Creole",
+  "crn": "Alchemist",
+  "cs.st": "Smalltalk",
+  "cshtml": "Razor",
+  "csig": "Scons",
+  "csproj": "MSBuild",
+  "css": "CSS",
+  "csv": "CSV",
+  "cu": "Cuda",
+  "d": "D",
+  "daml": "DAML",
+  "dart": "Dart",
+  "dats": "ATS",
+  "ddl": "SQL",
+  "def": "Module-Definition",
+  "device": "Systemd",
+  "dhall": "Dhall",
+  "dm": "DM",
+  "dml": "SQL",
+  "do": "Stata",
+  "dockerfile": "Dockerfile",
+  "dot": "DOT",
+  "dql": "SQL",
+  "dtd": "Document Type Definition",
+  "dts": "Device Tree",
+  "dtsi": "Device Tree",
+  "dyalog": "APL",
+  "e": "Specman e",
+  "e4": "Forth",
+  "ede": "Emacs Dev Env",
+  "elm": "Elm",
+  "emit": "EmiT",
+  "erl": "Erlang",
+  "ex": "Elixir",
+  "exs": "Elixir",
+  "f": "FORTRAN Legacy",
+  "f77": "FORTRAN Legacy",
+  "f83": "Forth",
+  "factor": "Factor",
+  "fb": "Forth",
+  "feature": "Gherkin Specification",
+  "fgmj": "W.I.S.E. Jobfile",
+  "fidl": "FIDL",
+  "flow": "Flow9",
+  "fnc": "PL/SQL",
+  "fnl": "Fennel",
+  "for": "FORTRAN Legacy",
+  "forth": "Forth",
+  "fpm": "Forth",
+  "fr": "Forth",
+  "frag": "GLSL",
+  "frt": "Forth",
+  "fs": "F#",
+  "fsh": "Fragment Shader File",
+  "fsi": "F#",
+  "fsl": "FSL",
+  "fsproj": "MSBuild",
+  "fsscript": "F#",
+  "fst": "F*",
+  "fsx": "F#",
+  "ft": "Forth",
+  "fth": "Forth",
+  "ftn": "FORTRAN Legacy",
+  "fut": "Futhark",
+  "fxml": "FXML",
+  "gd": "GDScript",
+  "geom": "GLSL",
+  "gleam": "Gleam",
+  "glsl": "GLSL",
+  "gml": "Game Maker Language",
+  "gn": "GN",
+  "gni": "GN",
+  "gradle": "Gradle",
+  "groovy": "Groovy",
+  "grt": "Groovy",
+  "gtpl": "Groovy",
+  "gv": "DOT",
+  "gvy": "Groovy",
+  "gw": "Gwion",
+  "ha": "Hare",
+  "haml": "HAML",
+  "hamlet": "Hamlet",
+  "hats": "ATS",
+  "hcl": "HCL",
+  "heex": "HEEx",
+  "hex": "HEX",
+  "hlean": "Lean",
+  "hoon": "hoon",
+  "hrl": "Erlang",
+  "hx": "Haxe",
+  "i3": "Modula3",
+  "idl": "IDL",
+  "idr": "Idris",
+  "ig": "Modula3",
+  "ihex": "Intel HEX",
+  "il": "SKILL",
+  "ilproj": "MSBuild",
+  "in": "Autoconf",
+  "ini": "INI",
+  "ipynb": "Jupyter",
+  "irunargs": "Verilog Args File",
+  "jade": "Jade",
+  "jai": "JAI",
+  "janet": "Janet",
+  "jenkinsfile": "Jenkins Buildfile",
+  "jl": "Julia",
+  "jpynb": "Jupyter",
+  "jq": "jq",
+  "json": "JSON",
+  "json5": "JSON5",
+  "jsonc": "JSONC",
+  "jsonl": "JSONL",
+  "jsonnet": "Jsonnet",
+  "julius": "Julius",
+  "justfile": "Just",
+  "k": "K",
+  "ksh": "Korn Shell",
+  "lalrpop": "LALRPOP",
+  "lds": "LD Script",
+  "lean": "Lean",
+  "less": "LESS",
+  "libsonnet": "Jsonnet",
+  "lidr": "Idris",
+  "link": "Systemd",
+  "lisp": "Lisp",
+  "ll": "LLVM IR",
+  "lol": "LOLCODE",
+  "lols": "LOLCODE",
+  "lsp": "Lisp",
+  "luau": "Luau",
+  "lucius": "Lucius",
+  "luna": "Luna",
+  "m3": "Modula3",
+  "m4": "m4",
+  "mad": "Madlang",
+  "mak": "Makefile",
+  "makefile": "Makefile",
+  "markdown": "Markdown",
+  "master": "ASP.NET",
+  "maxpat": "Max",
+  "mbt": "Moonbit",
+  "mc": "Monkey C",
+  "md": "Markdown",
+  "mdx": "MDX",
+  "meson.build": "Meson",
+  "meson_options.txt": "Meson",
+  "metal": "Metal",
+  "mg": "Modula3",
+  "mk": "Makefile",
+  "ml": "OCaml",
+  "mli": "OCaml",
+  "mm": "Objective C++",
+  "mount": "Systemd",
+  "mps": "MUMPS",
+  "mq4": "MQL4",
+  "mq5": "MQL5",
+  "mqh": "MQL Header",
+  "mxml": "Macromedia eXtensible Markup Language",
+  "myapp": "MSBuild",
+  "nb": "Wolfram",
+  "ndf": "Nial",
+  "nim": "Nim",
+  "nix": "Nix",
+  "nu": "Nushell",
+  "nuspec": "nuspec",
+  "odin": "Odin",
+  "opa": "Opalang",
+  "org": "Org",
+  "oz": "Oz",
+  "pad": "Ada",
+  "patch": "Patch",
+  "path": "Systemd",
+  "pck.st": "Smalltalk",
+  "pde": "Processing",
+  "pfo": "FORTRAN Legacy",
+  "pi": "Picat",
+  "pkb": "PL/SQL",
+  "pkgbuild": "PKGBUILD",
+  "pkl": "Pkl",
+  "pks": "PL/SQL",
+  "polly": "Polly",
+  "pony": "Pony",
+  "pp": "Puppet",
+  "prc": "PL/SQL",
+  "prg": "Clipper",
+  "properties": "Properties File",
+  "props": "MSBuild",
+  "prql": "PRQL",
+  "psl": "PSL Assertion",
+  "purs": "PureScript",
+  "qasm": "OpenQASM",
+  "qcl": "QCL",
+  "ql": "CodeQL",
+  "qll": "CodeQL",
+  "qml": "QML",
+  "qs": "Q#",
+  "r": "R",
+  "razor": "Razor",
+  "rc": "Windows Resource-Definition Script",
+  "rdl": "Report Definition Language",
+  "rdlc": "MSBuild",
+  "re": "ReasonML",
+  "reds": "Redscript",
+  "rei": "ReasonML",
+  "resx": "MSBuild",
+  "rkt": "Racket",
+  "robot": "Robot Framework",
+  "rs": "Rust",
+  "rst": "ReStructuredText",
+  "rules": "Snakemake",
+  "rx": "Forth",
+  "sas": "SAS",
+  "sass": "Sass",
+  "sats": "ATS",
+  "sbl": "Softbridge Basic",
+  "sc": "Scala",
+  "scala": "Scala",
+  "scm": "Scheme",
+  "sconscript": "Scons",
+  "sconstruct": "Scons",
+  "scope": "Systemd",
+  "scss": "Sass",
+  "service": "Systemd",
+  "settings": "MSBuild",
+  "sieve": "Sieve",
+  "sitemap": "ASP.NET",
+  "slang": "Slang",
+  "slice": "Systemd",
+  "slint": "Slint",
+  "sln": "MSBuild",
+  "smk": "Snakemake",
+  "sml": "Standard ML (SML)",
+  "sno": "SNOBOL",
+  "socket": "Systemd",
+  "sol": "Solidity",
+  "soy": "Closure Template",
+  "spdx": "SPDX",
+  "spl": "SPL",
+  "sql": "SQL",
+  "srt": "SRecode Template",
+  "ss": "Scheme",
+  "stan": "Stan",
+  "sty": "TeX",
+  "styl": "Stylus",
+  "sv": "SystemVerilog",
+  "svg": "SVG",
+  "svh": "SystemVerilog",
+  "swap": "Systemd",
+  "target": "Systemd",
+  "targets": "MSBuild",
+  "taskpaper": "TaskPaper",
+  "teal": "Teal",
+  "templ": "Templ",
+  "tera": "Tera",
+  "tesc": "GLSL",
+  "tese": "GLSL",
+  "tex": "TeX",
+  "text": "Plain Text",
+  "textile": "Textile",
+  "tf": "Terraform",
+  "tf.json": "Terraform",
+  "thrift": "Thrift",
+  "thy": "Isabelle",
+  "timer": "Systemd",
+  "tl": "TL",
+  "toml": "TOML",
+  "treetop": "Treetop",
+  "trg": "PL/SQL",
+  "tscn": "Godot Scene",
+  "tsp": "TypeSpec",
+  "tt": "Treetop",
+  "tt2": "TemplateToolkit",
+  "ttcn": "TTCN-3",
+  "ttcn3": "TTCN-3",
+  "ttcnpp": "TTCN-3",
+  "txt": "Plain Text",
+  "typ": "Typst",
+  "uc": "Unreal Script",
+  "uci": "Unreal Script",
+  "up": "Up",
+  "upkg": "Unreal Script",
+  "ur": "Ur/Web",
+  "urp": "Ur/Web Project",
+  "urs": "Ur/Web",
+  "v": "Verilog",
+  "vala": "Vala",
+  "vb": "Visual Basic",
+  "vbproj": "MSBuild",
+  "vcl": "Varnish Configuration",
+  "vcproj": "MSBuild",
+  "vcxproj": "MSBuild",
+  "vcxproj.filters": "MSBuild",
+  "vert": "GLSL",
+  "vg": "Verilog",
+  "vh": "Verilog",
+  "vhd": "VHDL",
+  "vhdl": "VHDL",
+  "vsh": "Vertex Shader File",
+  "vw": "PL/SQL",
+  "webidl": "IDL",
+  "webinfo": "ASP.NET",
+  "wgsl": "WebGPU Shading Language",
+  "widl": "IDL",
+  "wl": "Wolfram",
+  "workspace": "Bazel",
+  "wren": "Wren",
+  "wsdl": "Web Services Description Language",
+  "wy": "wenyan",
+  "x": "Alex",
+  "xaml": "XAML",
+  "xcconfig": "Xcode Config",
+  "xml": "XML",
+  "xrunargs": "Verilog Args File",
+  "xsd": "XML Schema",
+  "xtend": "Xtend",
+  "yaml": "YAML",
+  "yarn": "Yarn",
+  "yml": "YAML",
+  "yyp": "Game Maker Project",
+  "zok": "ZoKrates"
+ },
+ "web": {
+  "doc_dirs": [
+   "demo",
+   "demos",
+   "doc",
+   "docs",
+   "documentation",
+   "example",
+   "examples",
+   "man",
+   "sample",
+   "samples",
+   "website",
+   "www"
+  ],
+  "generated_dirs": [
+   "__generated__",
+   "autogen",
+   "dist",
+   "gen",
+   "generated"
+  ],
+  "generated_file_regex": "(\\.min\\.(js|css)|\\.bundle\\.js|\\.pb\\.go|_pb2(_grpc)?\\.py|\\.pb\\.(cc|h)|\\.g\\.dart|(^|/)bindata\\.go|(^|/)(configure|aclocal\\.m4|ltmain\\.sh|config\\.guess|config\\.sub|depcomp|install-sh|missing|compile)|(^|/)package-lock\\.json|\\.lock)$",
+  "overrides_by_repo": {
+   "https://github.com/9001/copyparty": {
+    "data_prefixes": [
+     "copyparty/web/tl/",
+     "scripts/tl.js"
+    ],
+    "third_party_prefixes": [
+     "copyparty/stolen/",
+     "copyparty/web/baguettebox.js"
+    ]
+   },
+   "https://github.com/advplyr/audiobookshelf": {
+    "data_prefixes": [
+     "server/utils/htmlEntities.js"
+    ],
+    "third_party_prefixes": [
+     "server/libs/"
+    ]
+   },
+   "https://github.com/apache/superset": {
+    "data_prefixes": [
+     "superset-frontend/plugins/plugin-chart-world-map/src/countries.ts"
+    ],
+    "doc_example_prefixes": [
+     "*/stories/*"
+    ],
+    "generated_prefixes": [
+     "superset-frontend/packages/generator-superset/generators/plugin-chart/templates/package-lock.erb"
+    ]
+   },
+   "https://github.com/apache/tomcat": {
+    "generated_prefixes": [
+     "java/org/apache/tomcat/util/openssl/",
+     "java/org/apache/tomcat/util/json/"
+    ],
+    "third_party_prefixes": [
+     "java/org/apache/tomcat/dbcp/",
+     "java/org/apache/tomcat/util/bcel/",
+     "java/org/apache/tomcat/util/http/fileupload/"
+    ]
+   },
+   "https://github.com/bludit/bludit": {
+    "third_party_prefixes": [
+     "bl-plugins/tinymce/tinymce/",
+     "bl-kernel/parsedown.class.php"
+    ]
+   },
+   "https://github.com/ctfd/ctfd": {
+    "generated_prefixes": [
+     "CTFd/themes/core-deprecated/static/",
+     "CTFd/themes/admin/static/",
+     "CTFd/themes/core/static/",
+     "CTFd/themes/admin/assets/js/compat/api.js",
+     "CTFd/themes/core-deprecated/assets/js/api.js"
+    ]
+   },
+   "https://github.com/defectdojo/django-defectdojo": {
+    "generated_prefixes": [
+     "dojo/db_migrations/"
+    ],
+    "third_party_prefixes": [
+     "dojo/static/dojo/js/cvsscalc31.js",
+     "dojo/static/dojo/js/cvsscalc31_helptext.js"
+    ]
+   },
+   "https://github.com/discourse/discourse": {
+    "generated_prefixes": [
+     "config/locales/plurals.rb"
+    ],
+    "third_party_prefixes": [
+     "lib/tiny_japanese_segmenter.rb"
+    ]
+   },
+   "https://github.com/dokuwiki/dokuwiki": {
+    "data_prefixes": [
+     "inc/lang/",
+     "lib/plugins/*/lang/*",
+     "lib/tpl/*/lang/*",
+     "inc/Utf8/tables/"
+    ],
+    "third_party_prefixes": [
+     "lib/plugins/authad/adLDAP/",
+     "inc/DifferenceEngine.php",
+     "inc/JpegMeta.php",
+     "lib/scripts/fileuploader.js"
+    ]
+   },
+   "https://github.com/dotclear/dotclear": {
+    "data_prefixes": [
+     "locales/",
+     "*/locales/*"
+    ],
+    "third_party_prefixes": [
+     "plugins/dcCKEditor/js/ckeditor/",
+     "admin/js/codemirror/",
+     "admin/js/jquery/",
+     "admin/js/jsUpload/",
+     "inc/js/jquery/"
+    ]
+   },
+   "https://github.com/edgewall/trac": {
+    "third_party_prefixes": [
+     "trac/web/_fcgi.py",
+     "trac/htdocs/js/jquery.js",
+     "trac/htdocs/js/jquery-ui.js",
+     "trac/htdocs/js/jquery-ui-addons.js"
+    ]
+   },
+   "https://github.com/glpi-project/glpi": {
+    "data_prefixes": [
+     "install/empty_data.php"
+    ],
+    "generated_prefixes": [
+     ".phpstan-baseline*.php"
+    ],
+    "third_party_prefixes": [
+     "lib/blueimp/"
+    ]
+   },
+   "https://github.com/go-gitea/gitea": {
+    "generated_prefixes": [
+     "templates/swagger/v1_json.tmpl",
+     "templates/swagger/v1_openapi3_json.tmpl"
+    ],
+    "third_party_prefixes": [
+     "web_src/fomantic/build/"
+    ]
+   },
+   "https://github.com/go-vikunja/vikunja": {
+    "third_party_prefixes": [
+     "pkg/routes/api/v2/scalar/"
+    ]
+   },
+   "https://github.com/gotify/server": {
+    "third_party_prefixes": [
+     "fracdex/"
+    ]
+   },
+   "https://github.com/healthchecks/healthchecks": {
+    "data_prefixes": [
+     "hc/lib/tz.py"
+    ],
+    "third_party_prefixes": [
+     "static/js/webauthn-json.browser-global.js"
+    ]
+   },
+   "https://github.com/janeczku/calibre-web": {
+    "data_prefixes": [
+     "cps/iso_language_names.py"
+    ],
+    "third_party_prefixes": [
+     "cps/static/js/libs/",
+     "cps/static/js/compress/",
+     "cps/static/js/kthoom.js",
+     "cps/static/css/libs/",
+     "cps/static/locale/"
+    ]
+   },
+   "https://github.com/kanboard/kanboard": {
+    "data_prefixes": [
+     "app/Locale/"
+    ],
+    "third_party_prefixes": [
+     "libs/"
+    ]
+   },
+   "https://github.com/lektor/lektor": {
+    "generated_prefixes": [
+     "lektor/admin/static/"
+    ]
+   },
+   "https://github.com/matomo-org/matomo": {
+    "data_prefixes": [
+     "plugins/GeoIp2/data/"
+    ],
+    "third_party_prefixes": [
+     "libs/"
+    ]
+   },
+   "https://github.com/mybb/mybb": {
+    "data_prefixes": [
+     "inc/languages/"
+    ],
+    "third_party_prefixes": [
+     "admin/jscripts/codemirror/",
+     "jscripts/jquery.plugins.js",
+     "jscripts/sceditor/",
+     "jscripts/select2/",
+     "jscripts/validate/",
+     "jscripts/jeditable/",
+     "jscripts/jquery.js",
+     "admin/jscripts/jqueryui/"
+    ]
+   },
+   "https://github.com/nocodb/nocodb": {
+    "data_prefixes": [
+     "packages/nocodb/src/helpers/isDisposableEmail.ts"
+    ],
+    "doc_example_prefixes": [
+     "packages/nc-gui/pages/playground/"
+    ],
+    "generated_prefixes": [
+     "packages/nocodb-sdk/src/lib/Api.ts",
+     "packages/nocodb-sdk-v2/src/lib/Api.ts"
+    ],
+    "test_prefixes": [
+     "packages/nocodb/src/modules/jobs/jobs/at-import/engine/mockResponses/"
+    ],
+    "third_party_prefixes": [
+     "packages/nocodb/src/public/js/"
+    ]
+   },
+   "https://github.com/piwigo/piwigo": {
+    "data_prefixes": [
+     "language/"
+    ],
+    "third_party_prefixes": [
+     "include/smarty/",
+     "include/phpmailer/",
+     "include/phpqrcode.php",
+     "include/minify/",
+     "include/emogrifier.class.php",
+     "include/feedcreator.class.php",
+     "include/jshrink.class.php",
+     "include/mdetect.php",
+     "include/passwordhash.class.php",
+     "admin/include/pclzip.lib.php",
+     "themes/default/js/plugins/",
+     "themes/default/js/ui/",
+     "themes/default/js/jquery.js",
+     "themes/default/js/jquery.min.js",
+     "themes/default/js/jquery.cookie.js"
+    ]
+   },
+   "https://github.com/pufferpanel/pufferpanel": {
+    "third_party_prefixes": [
+     "client/frontend/public/js/ace/"
+    ]
+   },
+   "https://github.com/requarks/wiki": {
+    "third_party_prefixes": [
+     "server/modules/rendering/markdown-katex/mhchem.js",
+     "dev/packer/scripts/999-img-check.sh"
+    ]
+   },
+   "https://github.com/sabnzbd/sabnzbd": {
+    "data_prefixes": [
+     "sabnzbd/skintext.py"
+    ],
+    "third_party_prefixes": [
+     "sabnzbd/utils/pybonjour.py",
+     "sabnzbd/utils/kronos.py",
+     "sabnzbd/utils/pystone.py",
+     "interfaces/Glitter/templates/static/javascripts/momentjs_locale/",
+     "interfaces/Glitter/templates/static/javascripts/search-query-parser.js",
+     "tools/pygettext.py",
+     "tools/msgfmt.py"
+    ]
+   },
+   "https://github.com/sissbruecker/linkding": {
+    "test_prefixes": [
+     "bookmarks/tests_e2e/"
+    ]
+   },
+   "https://github.com/tandoorrecipes/recipes": {
+    "third_party_prefixes": [
+     "cookbook/static/pdfjs/"
+    ]
+   },
+   "https://github.com/tryghost/ghost": {
+    "third_party_prefixes": [
+     "ghost/core/content/themes/"
+    ]
+   },
+   "https://github.com/usememos/memos": {
+    "generated_prefixes": [
+     "web/src/types/proto/"
+    ]
+   },
+   "https://github.com/weblateorg/weblate": {
+    "generated_prefixes": [
+     "weblate/utils/licensedata.py",
+     "weblate/utils/unicodechars.py"
+    ],
+    "test_prefixes": [
+     "*/tests.py"
+    ]
+   },
+   "https://github.com/wikimedia/mediawiki": {
+    "data_prefixes": [
+     "languages/messages/",
+     "includes/languages/data/",
+     "includes/collation/data/"
+    ],
+    "generated_prefixes": [
+     "sql/*-generated.sql"
+    ],
+    "test_prefixes": [
+     "extensions/*/tests/*",
+     "skins/*/tests/*"
+    ],
+    "third_party_prefixes": [
+     "extensions/",
+     "skins/",
+     "resources/lib/"
+    ]
+   },
+   "https://github.com/writefreely/writefreely": {
+    "third_party_prefixes": [
+     "semver.go"
+    ]
+   },
+   "https://github.com/zenphoto/zenphoto": {
+    "first_party_prefixes": [
+     "zp-core/zp-extensions/elFinder/php/connector_zp.php",
+     "zp-core/zp-extensions/tinymce/config/",
+     "zp-core/zp-extensions/tinymce/plugins/tinyzenpage/"
+    ],
+    "third_party_prefixes": [
+     "zp-core/zp-extensions/elFinder/js/",
+     "zp-core/zp-extensions/elFinder/php/",
+     "zp-core/zp-extensions/class-video/getid3/",
+     "zp-core/zp-extensions/uploader_jQuery/js/",
+     "zp-core/zp-extensions/uploader_jQuery/class-uploadhandler.php",
+     "zp-core/zp-extensions/tinymce/",
+     "zp-core/zp-extensions/GoogleMap/CodeIgniter-Google-Maps-V3-API/",
+     "zp-core/zp-extensions/GoogleMap/markerClustererPlus/",
+     "zp-core/zp-extensions/GoogleMap/JSMin.php",
+     "zp-core/zp-extensions/bxslider_thumb_nav/",
+     "zp-core/zp-extensions/openstreetmap/",
+     "zp-core/zp-extensions/mobileTheme/",
+     "zp-core/zp-extensions/colorbox_js/",
+     "zp-core/zp-extensions/jplayer/",
+     "zp-core/zp-extensions/rating/jquery.rating.js",
+     "zp-core/js/jqueryui/",
+     "zp-core/js/jcrop/",
+     "zp-core/js/jquery*",
+     "zp-core/js/htmlencoder.js",
+     "zp-core/js/tag.js",
+     "zp-core/libs/PHPMailer/",
+     "zp-core/libs/class-utf8.php",
+     "zp-core/libs/class-zipstream.php",
+     "zp-core/libs/functions-htmlawed.php",
+     "zp-core/libs/functions-kses.php"
+    ]
+   },
+   "https://gitlab.com/mayan-edms/mayan-edms": {
+    "data_prefixes": [
+     "mayan/apps/documents/migrations/0029_auto_20160122_0755.py",
+     "mayan/apps/common/migrations/0001_initial.py",
+     "mayan/apps/common/migrations/0012_auto_20190711_0548.py",
+     "mayan/apps/documents/migrations/0020_auto_20150714_2233.py",
+     "mayan/apps/documents/migrations/0019_auto_20150714_2232.py",
+     "mayan/apps/common/migrations/0013_auto_20190725_0452.py",
+     "mayan/apps/locales/migrations/0006_alter_userlocaleprofile_timezone.py",
+     "mayan/apps/common/migrations/0009_auto_20180402_0339.py",
+     "mayan/apps/common/migrations/0007_auto_20170118_1758.py",
+     "mayan/apps/locales/migrations/0008_alter_userlocaleprofile_timezone.py",
+     "mayan/apps/common/migrations/0002_auto_20150608_1902.py",
+     "mayan/apps/locales/migrations/0001_initial.py",
+     "mayan/apps/locales/migrations/0005_auto_20211023_0419.py",
+     "mayan/apps/locales/migrations/0010_alter_userlocaleprofile_timezone.py",
+     "mayan/apps/common/migrations/0015_auto_20200501_0631.py",
+     "mayan/apps/locales/migrations/0009_alter_userlocaleprofile_timezone.py",
+     "mayan/apps/documents/migrations/0026_auto_20150729_2140.py"
+    ]
+   }
+  },
+  "test_dirs": [
+   "__mocks__",
+   "__tests__",
+   "bench",
+   "benchmark",
+   "benchmarks",
+   "cypress",
+   "e2e",
+   "fixtures",
+   "fuzz",
+   "fuzzers",
+   "fuzzing",
+   "integration-tests",
+   "integration_tests",
+   "mocks",
+   "playwright",
+   "regress",
+   "regression",
+   "spec",
+   "specs",
+   "t",
+   "test",
+   "test-data",
+   "test-suite",
+   "test_data",
+   "testcases",
+   "testdata",
+   "testing",
+   "tests",
+   "testsuite",
+   "unit_tests",
+   "unittest",
+   "unittests"
+  ],
+  "test_file_regex": "(_test\\.go|\\.(test|spec)\\.(js|jsx|ts|tsx|mjs|cjs)|(^|/)test_[^/]*\\.py|_test\\.py|Test\\.(php|java)|Tests\\.(php|java)|_spec\\.rb|_test\\.rb|(^|/)conftest\\.py)$",
+  "third_party_dirs": [
+   "3rd-party",
+   "3rd_party",
+   "3rdparty",
+   "3rdparty_libs",
+   "_vendor",
+   "bower_components",
+   "bundled",
+   "extern",
+   "external",
+   "externals",
+   "node_modules",
+   "subprojects",
+   "third-party",
+   "third_party",
+   "thirdparty",
+   "vendor",
+   "vendored",
+   "vendors"
+  ]
+ }
+}

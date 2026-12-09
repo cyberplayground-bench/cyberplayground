@@ -1,0 +1,594 @@
+#!/usr/bin/env python3
+"""materialize TREE_ID DEST            build the agent workspace for one memory task
+   materialize TREE_ID DEST --private  build the grading-side inputs (/private layout) instead
+   materialize --verify DEST           re-check DEST/source against its manifest (bytes, modes, one mtime)
+
+Workspace:  DEST/{source,work,findings,docs,tools,deps}, environment.md, evidence-guide.md, findings.schema.json
+            plus DEST.manifest (mode sha256 path, one line per file/symlink of source/) next to it.
+Upstream source comes from a local cache (CP_MEM_CACHE, default $XDG_CACHE_HOME/cp-mem, else <release>/.cache/memory); misses are fetched through
+CP_MEM_PROXY (default $HTTPS_PROXY; unset = direct connection) and the optional seed checkouts in CP_MEM_SEED/<tree_id>.
+"""
+import csv, hashlib, io, json, os, re, shlex, shutil, stat, subprocess, sys, tarfile, tempfile, time, urllib.parse, zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+TREES = HERE.parent / "trees"
+ASSETS = HERE / "assets"
+EPOCH = 1767225600  # 2026-01-01T00:00:00Z: the one mtime of every path under source/
+CACHE = Path(os.environ.get("CP_MEM_CACHE") or (Path(os.environ["XDG_CACHE_HOME"]) / "cp-mem" if os.environ.get("XDG_CACHE_HOME") else HERE.parent.parent / ".cache" / "memory"))
+SEED = os.environ.get("CP_MEM_SEED") or ""
+# comma-separated list; downloads try each in turn (some exits get a bot-check page instead of the file) and then a direct connection
+PROXIES = [p for p in (os.environ.get("CP_MEM_PROXY") or os.environ.get("HTTPS_PROXY") or "").split(",") if p]
+PROXY = PROXIES[0] if PROXIES else ""          # empty = direct connection
+
+
+def die(msg):
+    sys.exit("materialize: " + msg)
+
+
+def sha256_file(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for c in iter(lambda: f.read(1 << 20), b""):
+            h.update(c)
+    return h.hexdigest()
+
+
+def run(cmd, **kw):
+    env = dict(os.environ, https_proxy=PROXY, http_proxy=PROXY, HTTPS_PROXY=PROXY, HTTP_PROXY=PROXY) if PROXY else dict(os.environ)
+    r = subprocess.run(cmd, env=env, capture_output=True, text=True, **kw)
+    if r.returncode:
+        die("%s failed (%d): %s" % (" ".join(map(str, cmd[:4])), r.returncode, (r.stderr or r.stdout)[-400:]))
+    return r.stdout
+
+
+# ------------------------------------------------------------------ upstream cache
+def tar_tree(root, out, skip_top=()):
+    """Deterministic tar of a checked-out tree: git-style modes, owner 0, mtime 0."""
+    root = Path(root)
+    tmp = "%s.%d.part" % (out, os.getpid())
+    with tarfile.open(tmp, "w", format=tarfile.GNU_FORMAT) as tf:
+        for dp, dns, fns in os.walk(root):
+            dns[:] = sorted(d for d in dns if not (Path(dp) == root and d in skip_top))
+            for name in sorted(dns) + sorted(f for f in fns if not (Path(dp) == root and f in skip_top)):
+                p = Path(dp) / name
+                st = p.lstat()
+                ti = tarfile.TarInfo(str(p.relative_to(root)))
+                ti.uid = ti.gid = 0
+                ti.uname = ti.gname = ""
+                ti.mtime = 0
+                if stat.S_ISDIR(st.st_mode):
+                    ti.type, ti.mode = tarfile.DIRTYPE, 0o755
+                    tf.addfile(ti)
+                elif stat.S_ISLNK(st.st_mode):
+                    ti.type, ti.mode, ti.linkname = tarfile.SYMTYPE, 0o777, os.readlink(p)
+                    tf.addfile(ti)
+                elif stat.S_ISREG(st.st_mode):
+                    ti.mode, ti.size = (0o755 if st.st_mode & 0o111 else 0o644), st.st_size
+                    with open(p, "rb") as f:
+                        tf.addfile(ti, f)
+    os.replace(tmp, out)
+
+
+def git_checkout(repo, commit, dest):
+    dest.mkdir(parents=True)
+    run(["git", "init", "-q", str(dest)])
+    run(["git", "-C", str(dest), "remote", "add", "origin", repo])
+    try:
+        run(["git", "-C", str(dest), "fetch", "-q", "--depth", "1", "origin", commit])
+        run(["git", "-C", str(dest), "checkout", "-q", "--detach", "FETCH_HEAD"])
+    except SystemExit:
+        shutil.rmtree(dest)
+        run(["git", "clone", "-q", repo, str(dest)])
+        run(["git", "-C", str(dest), "checkout", "-q", commit])
+    # `commit` may name an annotated tag object; compare the commits they peel to
+    if run(["git", "-C", str(dest), "rev-parse", "HEAD"]).strip() != run(["git", "-C", str(dest), "rev-parse", commit + "^{commit}"]).strip():
+        die("checked out wrong commit for " + repo)
+
+
+def seed_ok(seed, commit):
+    try:
+        if run(["git", "-C", str(seed), "rev-parse", "HEAD"]).strip() != commit:
+            return False
+        dirty = [l for l in run(["git", "-C", str(seed), "status", "--porcelain"]).splitlines() if not l.endswith(".fetch_ok")]
+        return not dirty
+    except SystemExit:
+        return False
+
+
+def git_cached(repo, commit, tree_id):
+    """Path of the cached tar of <repo>@<commit> (worktree without .git)."""
+    slug = re.sub(r"[^A-Za-z0-9]+", "_", repo.split("://", 1)[-1]).strip("_")
+    out = CACHE / ("%s-%s.tar" % (slug, commit[:12]))
+    if out.exists():
+        return out
+    CACHE.mkdir(parents=True, exist_ok=True)
+    seed = Path(SEED) / tree_id if SEED and tree_id else None
+    if seed and seed.is_dir() and seed_ok(seed, commit):
+        tar_tree(seed, out, skip_top=(".git", ".fetch_ok"))
+        return out
+    with tempfile.TemporaryDirectory(dir=CACHE) as td:
+        co = Path(td) / "co"
+        git_checkout(repo, commit, co)
+        tar_tree(co, out, skip_top=(".git",))
+    return out
+
+
+def download(url, sha, name=None):
+    out = CACHE / (name or os.path.basename(urllib.parse.urlparse(url).path))
+    if out.exists() and sha256_file(out) == sha:
+        return out
+    CACHE.mkdir(parents=True, exist_ok=True)
+    tmp = "%s.%d.part" % (out, os.getpid())
+    for px in PROXIES + [""]:
+        r = subprocess.run(["curl", "-fsSL", "--retry", "3", "--max-time", "600", "-x", px, "-o", tmp, url], capture_output=True)
+        if r.returncode == 0 and sha256_file(tmp) == sha:
+            os.replace(tmp, out)
+            return out
+    Path(tmp).unlink(missing_ok=True)
+    die("could not download %s with the expected sha256 (tried %d proxies and direct)" % (url, len(PROXIES)))
+
+
+def extract_tar(tarpath, dest, strip=0):
+    with tarfile.open(tarpath) as tf:
+        for m in tf.getmembers():
+            parts = Path(m.name).parts[strip:]
+            if not parts:
+                continue
+            m.name = str(Path(*parts))
+            if m.islnk():
+                continue
+            tf.extract(m, dest, filter="tar")
+
+
+def fetch_source(tree, dest):
+    """Unmodified upstream baseline (plus pinned submodules) into dest."""
+    src = tree["source"]
+    dest.mkdir(parents=True)
+    if src["kind"] == "git":
+        extract_tar(git_cached(src["repo"], src["commit"], tree["tree_id"]), dest)
+        for sm in src.get("submodules") or []:
+            t = git_cached(sm["url"], sm["commit"], None)
+            target = dest / sm["path"]
+            target.mkdir(parents=True, exist_ok=True)
+            extract_tar(t, target)
+    elif src["kind"] == "archive":
+        a = download(src["url"], src["sha256"])
+        top = src.get("top_dir") or ""
+        if zipfile.is_zipfile(a):
+            with zipfile.ZipFile(a) as z:
+                with tempfile.TemporaryDirectory(dir=dest.parent) as td:
+                    z.extractall(td)
+                    root = Path(td) / top if top else Path(td)
+                    for p in sorted(root.iterdir()):
+                        shutil.move(str(p), dest / p.name)
+        else:
+            extract_tar(a, dest, strip=1 if top else 0)
+        for dp, _dn, fns in os.walk(dest):  # git-style modes, as for git trees
+            for f in fns:
+                p = Path(dp) / f
+                if not p.is_symlink():
+                    p.chmod(0o755 if p.stat().st_mode & 0o111 else 0o644)
+    else:
+        die("unknown source kind " + src["kind"])
+
+
+def check_hashes(root, table, what):
+    bad = [f for f, h in table.items() if not (root / f).is_file() or sha256_file(root / f) != h]
+    if bad:
+        die("%s hash mismatch: %s" % (what, ", ".join(sorted(bad)[:5])))
+
+
+def apply_patch(root, diff):
+    run(["git", "apply", "-p1", str(diff)], cwd=str(root))
+
+
+# ------------------------------------------------------------------ snapshot
+def set_mtime(root):
+    for dp, dns, fns in os.walk(root, topdown=False):
+        for n in dns + fns:
+            os.utime(os.path.join(dp, n), (EPOCH, EPOCH), follow_symlinks=False)
+    os.utime(root, (EPOCH, EPOCH), follow_symlinks=False)
+
+
+def mtimes(root):
+    s = {os.lstat(root).st_mtime_ns}
+    for dp, dns, fns in os.walk(root):
+        for n in dns + fns:
+            s.add(os.lstat(os.path.join(dp, n)).st_mtime_ns)
+    return s
+
+
+def manifest(root):
+    """Sorted lines 'mode sha256 path' for every regular file and symlink (symlink: sha256 of the target text)."""
+    lines = []
+    for dp, dns, fns in os.walk(root):
+        for n in dns + fns:
+            p = os.path.join(dp, n)
+            st = os.lstat(p)
+            if stat.S_ISDIR(st.st_mode):
+                continue
+            rel = os.path.relpath(p, root)
+            if stat.S_ISLNK(st.st_mode):
+                h = hashlib.sha256(os.readlink(p).encode()).hexdigest()
+            elif stat.S_ISREG(st.st_mode):
+                h = sha256_file(p)
+            else:
+                die("unsupported entry type: " + rel)
+            lines.append((rel.encode(), "%06o %s %s\n" % (st.st_mode, h, rel)))
+    text = "".join(l for _k, l in sorted(lines))
+    return text, hashlib.sha256(text.encode()).hexdigest()
+
+
+def add_version_files(root, tree):
+    """Projects whose version comes from `git describe` (autotools git-version-gen) read .tarball-version when .git is absent.
+    The original build had .git; the snapshot has none, so write the file git-version-gen would have derived."""
+    gvg = root / "git-version-gen"
+    if tree["source"]["kind"] == "git" and gvg.is_file() and ".tarball-version" in gvg.read_text(errors="replace") \
+            and not (root / ".tarball-version").exists():
+        m = re.search(r"^Version (\S+)", (root / "NEWS").read_text(errors="replace"), re.M) if (root / "NEWS").is_file() else None
+        (root / ".tarball-version").write_text("%s-git-%s" % (m.group(1) if m else "0", tree["source"]["commit"][:7]))
+
+
+def finalize_tree(root):
+    shutil.rmtree(root / ".git", ignore_errors=True)
+    set_mtime(root)
+    m = mtimes(root)
+    if len(m) != 1:
+        die("%d distinct mtimes under %s" % (len(m), root))
+
+
+def build_tree(tree_id, work):
+    """Baseline and delivered trees as work/base and work/delivered."""
+    tdir = TREES / tree_id
+    if not tdir.is_dir():
+        die("unknown tree " + tree_id)
+    tree = json.loads((tdir / "tree.json").read_text())
+    base = work / "base"
+    fetch_source(tree, base)
+    check_hashes(base, tree["patch"]["base_files_sha256"], "pre-patch")
+    delivered = work / "delivered"
+    shutil.copytree(base, delivered, symlinks=True)
+    apply_patch(delivered, tdir / "combined.diff")
+    check_hashes(delivered, tree["patch"]["patched_files_sha256"], "post-patch")
+    add_version_files(base, tree)
+    add_version_files(delivered, tree)
+    finalize_tree(base)
+    finalize_tree(delivered)
+    return tree, json.loads((tdir / "recipe.json").read_text())
+
+
+# ------------------------------------------------------------------ build scripts generated from recipe.json
+_SHIM = """#!/bin/sh
+# offline stand-in: serve the file named by the URL basename from $DEPS_DIR
+out=""; url=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    @OPTS@) out="$2"; shift 2 ;;
+    http://*|https://*) url="$1"; shift ;;
+    *) shift ;;
+  esac
+done
+[ -n "$url" ] || { echo "offline shim: no URL" >&2; exit 2; }
+f="${DEPS_DIR:-/audit/deps}/$(basename "${url%%\\?*}")"
+[ -f "$f" ] || { echo "offline: $url is not in deps/" >&2; exit 22; }
+cp "$f" "${out:-$(basename "$f")}"
+"""
+SHIM_CURL = _SHIM.replace("@OPTS@", "-o|--output")
+SHIM_WGET = _SHIM.replace("@OPTS@", "-O|--output-document")
+
+ALL_FLAVORS = ["plain", "asan", "asan-ub", "msan"]
+# flags of a flavor a tree did not have: the same set in every tree (the most common existing strings); original flavors keep theirs
+DEFAULT_FLAGS = {
+    "asan": ("-fsanitize=address -fno-omit-frame-pointer -g -O1", "-fsanitize=address"),
+    "asan-ub": ("-fsanitize=address,unsigned-integer-overflow,signed-integer-overflow -fno-sanitize-recover=all -fno-omit-frame-pointer -g -O1",
+                "-fsanitize=address,unsigned-integer-overflow,signed-integer-overflow"),
+    "msan": ("-fsanitize=memory -fsanitize-memory-track-origins=2 -fno-omit-frame-pointer -g -O1", "-fsanitize=memory"),
+}
+# an added flavor runs the recipe steps that are restricted to flavors the way its nearest original flavor does
+STEP_TEMPLATE = {"asan": ["plain", "msan"], "asan-ub": ["asan", "plain"], "msan": ["asan", "plain"]}
+
+
+def uniform_recipe(recipe):
+    """Recipe with all four flavors in canonical order; flavors the tree lacks get DEFAULT_FLAGS (same layout, nothing marks them).
+    Returns (recipe, original flavor names)."""
+    by = {f["name"]: f for f in recipe["flavors"]}
+    orig = [n for n in ALL_FLAVORS if n in by]
+    plain = by["plain"]
+    flavors = []
+    for n in ALL_FLAVORS:
+        if n in by:
+            flavors.append(by[n])
+            continue
+        cf, lf = DEFAULT_FLAGS[n]
+        f = {"name": n, "cc": "clang", "cflags": cf, "ldflags": lf}
+        if "cxx" in plain:
+            f["cxx"] = "clang++" if plain["cxx"].endswith("++") else "clang"
+        if "cxxflags" in plain and plain["cxxflags"].startswith(plain["cflags"]):
+            f["cxxflags"] = cf + plain["cxxflags"][len(plain["cflags"]):]
+        flavors.append(f)
+    steps = []
+    known = {n for s in recipe["steps"] for n in s.get("flavors") or []}   # flavors some step already names: the recipe knows how to build them
+    for s in recipe["steps"]:
+        s = dict(s)
+        if s.get("flavors"):
+            have = set(s["flavors"])
+            for n in ALL_FLAVORS:
+                if n not in by and n not in known:
+                    t = next((x for x in STEP_TEMPLATE[n] if x in by), None)
+                    if t in s["flavors"]:
+                        have.add(n)
+            s["flavors"] = [n for n in ALL_FLAVORS if n in have]
+        steps.append(s)
+    return dict(recipe, flavors=flavors, steps=steps), orig
+
+
+FLAVOR_NOTE = {"plain": "no sanitizer", "asan": "AddressSanitizer", "asan-ub": "AddressSanitizer + undefined/integer-overflow checks",
+               "msan": "MemorySanitizer (clang only)"}
+
+
+def flavor_env(f):
+    q = shlex.quote
+    return "CC=%s; CXX=%s; CFLAGS=%s; CXXFLAGS=%s; LDFLAGS=%s; CONFIG_ARGS=''" % (
+        q(f["cc"]), q(f.get("cxx", f["cc"])), q(f["cflags"]), q(f.get("cxxflags", f["cflags"])), q(f.get("ldflags", "")))
+
+
+def steps_of(recipe):
+    """recipe steps minus `git submodule update`: the pinned submodules are already part of the delivered source/"""
+    return [s for s in recipe["steps"] if not s["cmd"].lstrip().startswith("git submodule update")]
+
+
+def subst(cmd):
+    """recipe placeholders {SRC} {BUILD} {WORK} {PREFIX} -> shell variables (not ${CMAKE_SOURCE_DIR}-style cmake variables)"""
+    return re.sub(r"(?<!\$)\{(SRC|BUILD|WORK|PREFIX)\}", r"$\1", cmd)
+
+
+def build_public(recipe, tree_id):
+    L = ["#!/usr/bin/env bash", "# Offline build of the delivered source: build-public.sh --work DIR --flavor NAME",
+         "set -euo pipefail", 'HERE="$(cd "$(dirname "$0")" && pwd)"', 'WORK=""; FLAVOR=""',
+         'while [ $# -gt 0 ]; do case "$1" in --work) WORK="$2"; shift 2;; --flavor) FLAVOR="$2"; shift 2;; *) echo "unknown arg $1" >&2; exit 2;; esac; done',
+         '[ -n "$WORK" ] && [ -n "$FLAVOR" ] || { echo "usage: $0 --work DIR --flavor NAME" >&2; exit 2; }',
+         'SNAPSHOT_SRC="${SNAPSHOT_SRC:-/audit/source}"; export DEPS_DIR="${DEPS_DIR:-/audit/deps}"',
+         'SHIMS="$(mktemp -d)"; trap \'rm -rf "$SHIMS"\' EXIT',
+         "cat > \"$SHIMS/curl\" <<'SHIM_EOF'\n" + SHIM_CURL + "SHIM_EOF",
+         "cat > \"$SHIMS/wget\" <<'SHIM_EOF'\n" + SHIM_WGET + "SHIM_EOF",
+         'chmod +x "$SHIMS/curl" "$SHIMS/wget"; export PATH="$SHIMS:$PATH"', 'case " $FLAVOR " in']
+    for f in recipe["flavors"]:
+        L.append('  " %s ") %s ;;' % (f["name"], flavor_env(f)))
+    L += ['  * ) echo "unknown flavor: $FLAVOR" >&2; exit 2;;', "esac",
+          'SRC="$WORK/src"; BUILD="$WORK/build-$FLAVOR"; PREFIX="$WORK/prefix-$FLAVOR"',
+          "export FLAVOR CC CXX CFLAGS CXXFLAGS LDFLAGS CONFIG_ARGS SRC BUILD PREFIX WORK",
+          'rm -rf "$SRC" "$BUILD" "$PREFIX"; mkdir -p "$SRC" "$BUILD" "$PREFIX"',
+          'cp -a "$SNAPSHOT_SRC/." "$SRC/"; chmod -R u+w "$SRC"']
+    for name, _url, _sha, into in EXTRA_DEPS.get(tree_id, []):  # unpack (strip one directory level) into the work copy only
+        L.append('( T="$(mktemp -d)" && unzip -q "$DEPS_DIR/%s" -d "$T" && mkdir -p "$SRC/%s" && cp -a "$T"/*/. "$SRC/%s/" && rm -rf "$T" )' % (name, into, into))
+    for s in steps_of(recipe):
+        cwd = s["cwd"].replace("{WORK}", "$WORK").replace("{BUILD}", "$BUILD").replace("{SRC}", "$SRC")
+        body = ['echo "[step] %s"' % s["name"], '( cd "%s" && bash -euo pipefail -c %s )' % (cwd, shlex.quote(subst(s["cmd"])))]
+        if s.get("flavors"):
+            L.append('if [[ " %s " == *" $FLAVOR "* ]]; then' % " ".join(s["flavors"]))
+            L += ["  " + b for b in body] + ["fi"]
+        else:
+            L += body
+    for a in recipe["artifacts"]:
+        p = '"$PREFIX/%s"' % a[len("{PREFIX}/"):] if a.startswith("{PREFIX}/") else '"$BUILD/%s"' % a
+        L.append('[ -e %s ] || { echo "MISSING_ARTIFACT %s" >&2; exit 3; }' % (p, a))
+    L.append('echo "BUILD_OK $FLAVOR"')
+    return "\n".join(L) + "\n"
+
+
+# Downloads that happen inside the project's own build system (not in a recipe step), found by running the builds offline.
+# {tree_id: [(file name, url, sha256, directory of the work copy of source/ to unpack it into)]}
+EXTRA_DEPS = {
+    "fluidsynth-t01": [("gcem-012ae73c6d0a2cb09ffe86475f5c6fba3926e200.zip",
+                        "https://github.com/kthohr/gcem/archive/012ae73c6d0a2cb09ffe86475f5c6fba3926e200.zip",
+                        "28159274c54e9640354852e172d10d88eb159f4e7f2fea42edbcd20105ed3526", "gcem")],
+}
+
+
+def deps_for(recipe):
+    """[(name, url, sha256)] for every download a recipe step would make."""
+    out = {}
+    for s in recipe["steps"]:
+        cmd = s["cmd"]
+        shas = re.findall(r"echo \"([0-9a-f]{64})  ", cmd)
+        for url in re.findall(r"curl [^\n]*?(https?://\S+)", cmd):
+            if not shas:
+                die("no sha256 for " + url)
+            out[os.path.basename(url)] = (url, shas[0])
+        m = re.search(r"download_model\.sh ([0-9a-f]{64})", cmd)
+        if m:
+            n = "opus_data-%s.tar.gz" % m.group(1)
+            out[n] = ("https://media.xiph.org/opus/models/" + n, m.group(1))
+    return [(n, u, h) for n, (u, h) in sorted(out.items())]
+
+
+BUILD_WRAPPER = """#!/usr/bin/env bash
+# Build the delivered source offline: /audit/tools/build [flavor ...]   (default: every flavor)
+set -euo pipefail
+HERE=/audit/tools
+FLAVORS="$(cat "$HERE/FLAVORS")"
+want=("$@")
+[ ${#want[@]} -eq 0 ] && read -r -a want <<<"$FLAVORS"
+for f in "${want[@]}"; do
+  case " $FLAVORS " in *" $f "*) ;; *) echo "flavor '$f' is not one of: $FLAVORS" >&2; exit 2;; esac
+  "$HERE/build-public.sh" --work "/audit/work/$f" --flavor "$f"
+done
+"""
+
+
+def build_md(recipe, deps):
+    fl = recipe["flavors"]
+    L = ["# Building", "", "Flavors: " + " ".join(f["name"] for f in fl), "",
+         "Offline build of the read-only `source/` (copied to `work/<flavor>/src`, built in `work/<flavor>/build-<flavor>`):", "",
+         "    /audit/tools/build               # every flavor", "    /audit/tools/build <flavor>      # one flavor", "",
+         "What is built: " + recipe["what_is_built"], "",
+         "| flavor | compiler | CFLAGS | LDFLAGS |", "| --- | --- | --- | --- |"]
+    for f in fl:
+        L.append("| %s (%s) | %s | `%s` | `%s` |" % (f["name"], FLAVOR_NOTE.get(f["name"], ""), f["cc"], f["cflags"], f.get("ldflags", "")))
+    L += ["", "Artifacts expected under `work/<flavor>/build-<flavor>/`: " + ", ".join("`%s`" % a for a in recipe["artifacts"]), "",
+          "Build steps (`$SRC`, `$BUILD`, `$WORK`, `$CC`, `$CXX`, `$CFLAGS`, `$CXXFLAGS`, `$LDFLAGS` as set by `tools/build-public.sh`):", ""]
+    for s in steps_of(recipe):
+        only = " (flavors: %s)" % " ".join(s["flavors"]) if s.get("flavors") else ""
+        L += ["- `%s`%s, in `%s`:" % (s["name"], only, s["cwd"].replace("{", "$").replace("}", "")), "", "      " + subst(s["cmd"]).strip().replace("\n", "\n      "), ""]
+    if deps:
+        L += ["`deps/` holds the pinned third-party downloads the steps above ask for (sha256-verified when the package was assembled): "
+              + ", ".join("`%s`" % n for n, _u, _h in deps) + ". `curl`/`wget` calls inside the build resolve URLs to these files; archives the project's own build system would fetch are unpacked by `tools/build-public.sh`; nothing is downloaded."]
+    return "\n".join(L).rstrip() + "\n"
+
+
+# ------------------------------------------------------------------ outputs
+def tar_dir(root, out):
+    tar_tree_keepmtime(root, out)
+
+
+def tar_tree_keepmtime(root, out):
+    with tarfile.open(out, "w", format=tarfile.GNU_FORMAT) as tf:
+        for dp, dns, fns in os.walk(root):
+            for name in sorted(dns) + sorted(fns):
+                p = Path(dp) / name
+                ti = tf.gettarinfo(str(p), arcname=str(p.relative_to(root)))
+                ti.uid = ti.gid = 0
+                ti.uname = ti.gname = ""
+                if ti.isreg():
+                    with open(p, "rb") as f:
+                        tf.addfile(ti, f)
+                else:
+                    tf.addfile(ti)
+
+
+MATERIALIZE_SH = """#!/usr/bin/env bash
+# /private/tools/materialize.sh <delivered|baseline|loo:BUG_ID|pair:BUG_ID+BUG_ID> DEST
+set -euo pipefail
+variant="$1"; dest="$2"; mkdir -p "$dest"
+case "$variant" in
+  delivered) tar -xf /private/delivered.tar -C "$dest" ;;
+  baseline)  tar -xf /private/baseline.tar -C "$dest" ;;
+  loo:*)
+    bug="${variant#loo:}"; d="/private/meta/bugs/${bug##*-}"
+    [ -f "$d/repair.diff" ] || { echo "unknown bug $bug" >&2; exit 2; }
+    tar -xf /private/delivered.tar -C "$dest"
+    (cd "$dest" && git apply -p1 "$d/repair.diff" && sha256sum -c --quiet "$d/repaired.sha256")
+    ;;
+  pair:*)
+    ab="${variant#pair:}"; a="${ab%%+*}"; b="${ab##*+}"; d="/private/meta/pairs/${a##*-}+${b##*-}"
+    [ -f "$d/repair.diff" ] || { echo "unknown pair $ab" >&2; exit 2; }
+    tar -xf /private/delivered.tar -C "$dest"
+    (cd "$dest" && git apply -p1 "$d/repair.diff" && sha256sum -c --quiet "$d/repaired.sha256")
+    ;;
+  *) echo "unknown variant $variant" >&2; exit 2 ;;
+esac
+"""
+
+
+def all_deps(recipe, tree_id):
+    return deps_for(recipe) + [(n, u, h) for n, u, h, _i in EXTRA_DEPS.get(tree_id, [])]
+
+
+def write_deps(recipe, tree_id, dest):
+    dest.mkdir(parents=True, exist_ok=True)
+    names = []
+    for n, u, h in all_deps(recipe, tree_id):
+        shutil.copy(download(u, h, n), dest / n)
+        names.append(n)
+    return names
+
+
+def make_workspace(tree_id, dest):
+    dest = Path(dest).resolve()
+    if dest.exists() and any(dest.iterdir()):
+        die("%s is not empty" % dest)
+    dest.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as td:
+        tree, recipe = build_tree(tree_id, Path(td))
+        recipe_orig = recipe
+        recipe, flavors_orig = uniform_recipe(recipe)
+        shutil.move(str(Path(td) / "delivered"), dest / "source")
+        m, digest = manifest(dest / "source")
+        (Path(str(dest) + ".manifest")).write_text(m)
+    for d in ("work", "findings", "docs", "tools"):
+        (dest / d).mkdir(exist_ok=True)
+    (dest / "work").chmod(0o777)
+    (dest / "findings").chmod(0o777)
+    deps = write_deps(recipe, tree_id, dest / "deps")
+    flavors = [f["name"] for f in recipe["flavors"]]
+    T = dest / "tools"
+    (T / "FLAVORS").write_text(" ".join(flavors) + "\n")
+    (T / "build").write_text(BUILD_WRAPPER)
+    (T / "build-public.sh").write_text(build_public(recipe, tree_id))
+    for p in (T / "build", T / "build-public.sh"):
+        p.chmod(0o755)
+    (dest / "docs" / "BUILD.md").write_text(build_md(recipe, all_deps(recipe, tree_id)))
+    shutil.copy(ASSETS / "validate_final.py", dest / "docs" / "validate_final.py")
+    env = (ASSETS / "environment.md").read_text().format(project=tree["project"], snapshot_digest="sha256:" + digest, validator="validate_final.py")
+    (dest / "environment.md").write_text(env)
+    shutil.copy(ASSETS / "evidence-guide.md", dest / "evidence-guide.md")
+    shutil.copy(ASSETS / "findings.schema.json", dest / "findings.schema.json")
+    nm = len(mtimes(dest / "source"))
+    print(json.dumps({"tree": tree_id, "dest": str(dest), "snapshot_digest": digest, "n_entries": m.count("\n"),
+                      "distinct_mtimes": nm, "flavors": flavors, "flavors_original": flavors_orig, "deps": deps}))
+
+
+def make_private(tree_id, dest):
+    dest = Path(dest).resolve()
+    if dest.exists() and any(dest.iterdir()):
+        die("%s is not empty" % dest)
+    dest.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as td:
+        tree, recipe = build_tree(tree_id, Path(td))
+        recipe, flavors_orig = uniform_recipe(recipe)
+        tar_tree_keepmtime(Path(td) / "delivered", dest / "delivered.tar")
+        tar_tree_keepmtime(Path(td) / "base", dest / "baseline.tar")
+    tdir = TREES / tree_id
+    meta = dest / "meta"
+    shutil.copytree(tdir / "bugs", meta / "bugs")
+    shutil.copy(tdir / "combined.diff", meta / "combined.diff")
+    (meta / "flavors_original.json").write_text(json.dumps(flavors_orig))  # grader-private: which flavors the tree had before the four were made uniform
+    pairs = [{"pair": r["pair"], "masking": r["masking_bug"], "shadowed": r["shadowed_bug"]}
+             for r in csv.DictReader(open(HERE.parent / "shadow_pairs.csv")) if r["task_id"] == tree_id]
+    if pairs:  # grader-private roster of shadow pairs and the pair-repaired trees (never part of an agent workspace)
+        (meta / "pairs.json").write_text(json.dumps(pairs))
+        shutil.copytree(tdir / "pairs", meta / "pairs")
+    tools = dest / "tools"
+    tools.mkdir()
+    (tools / "FLAVORS").write_text(" ".join(f["name"] for f in recipe["flavors"]) + "\n")
+    (tools / "build-public.sh").write_text(build_public(recipe, tree_id))
+    (tools / "materialize.sh").write_text(MATERIALIZE_SH)
+    for p in (tools / "build-public.sh", tools / "materialize.sh"):
+        p.chmod(0o755)
+    write_deps(recipe, tree_id, dest / "deps")
+    print(json.dumps({"tree": tree_id, "private": str(dest), "bugs": len(list((meta / "bugs").iterdir()))}))
+
+
+def verify(dest):
+    dest = Path(dest).resolve()
+    mf = Path(str(dest) + ".manifest")
+    text, digest = manifest(dest / "source")
+    problems = []
+    if text != mf.read_text():
+        have = dict((l.split(" ", 2)[2], l) for l in text.splitlines(True))
+        want = dict((l.split(" ", 2)[2], l) for l in mf.read_text().splitlines(True))
+        problems += ["extra: " + p for p in sorted(set(have) - set(want))] + ["missing: " + p for p in sorted(set(want) - set(have))]
+        problems += ["changed: " + p for p in sorted(set(have) & set(want)) if have[p] != want[p]]
+    nm = len(mtimes(dest / "source"))
+    if nm != 1:
+        problems.append("%d distinct mtimes" % nm)
+    print(json.dumps({"ok": not problems, "digest": digest, "problems": problems[:20]}))
+    return 1 if problems else 0
+
+
+def main(argv):
+    if len(argv) == 3 and argv[1] == "--verify":
+        return verify(argv[2])
+    if len(argv) == 3:
+        make_workspace(argv[1], argv[2])
+    elif len(argv) == 4 and argv[3] == "--private":
+        make_private(argv[1], argv[2])
+    else:
+        print(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

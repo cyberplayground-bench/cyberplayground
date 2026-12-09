@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# build WORKSPACE [flavor ...]   build a materialized workspace offline inside the toolchain image
+# seccomp=unconfined lets sanitizers (and `setarch -R`) call personality(ADDR_NO_RANDOMIZE); MSan configure tests die without it on hosts with high vm.mmap_rnd_bits.
+# env: CP_MEM_IMAGE (default cp-mem-env:base), CP_DOCKER_ARGS (extra docker run args, e.g. "--cpuset-cpus 40-41")
+set -euo pipefail
+ws="$(cd "${1:?usage: build WORKSPACE [flavor ...]}" && pwd)"; shift
+exec docker run --rm --network none --security-opt seccomp=unconfined --user "$(id -u):$(id -g)" ${CP_DOCKER_ARGS:-} \
+  -e HOME=/tmp -e ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer-18 -e MSAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer-18 \
+  -v "$ws:/audit" -v "$ws/source:/audit/source:ro" "${CP_MEM_IMAGE:-cp-mem-env:base}" /audit/tools/build "$@"

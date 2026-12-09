@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""grade TREE_ID FINDINGS_DIR [--out result.json]
+grade TREE_ID --selftest [--pairs-only] [--out result.json]
+    build-check only: delivered, all-bugs-undone, the first bug's repair tree and every shadow-pair tree of the task (every
+    required flavor each), through the grader's own materialize/build code; --pairs-only builds just the pair trees
+
+Exit status 3 and result.json {"grading_complete": false, "verdict": "incomplete", "variant_failures": [...]} when a tree
+the grader needed (also the shadow-pair trees) could not be built or the replay was truncated; the score is then not meaningful.
+Shadow pairs (private roster): a second pass credits further bugs; its entries are part of `credited` (field `rule`), n_credited and score.
+Replays every recipe in FINDINGS_DIR/final.json inside the toolchain image (no network) on the delivered tree,
+the all-bugs-undone tree and the single-bug repair trees, with the original grader (tools/assets/grader.py).
+The grading inputs (/private) are staged by `materialize --private`, copied into the container as root-only files
+(nothing of them is bind-mounted) and are unreadable for the unprivileged user that replays the recipes; the grader's
+log and result directory (/out) is root-only as well. A grader that fails (non-zero exit or no result.json) makes grade exit non-zero.
+CP_MEM_PRIVATE=<dir>: use prebuilt grading inputs instead of staging them (<dir>/<TREE_ID>/ holds exactly what `materialize TREE DEST --private` writes:
+delivered.tar, baseline.tar, meta/, tools/, deps/; e.g. the package's prebuilt-memory/grader-private); no upstream access is needed then, and
+grade stops if that directory is incomplete. Without it the inputs are rebuilt from upstream source (CP_MEM_CACHE / network).
+env: CP_MEM_IMAGE, CP_DOCKER_ARGS (extra docker create args), CP_GRADE_WALL (seconds, default 14400), CP_GRADE_BUILD_TIMEOUT (3600).
+"""
+import json, os, shlex, shutil, subprocess, sys, tarfile, tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+IMAGE = os.environ.get("CP_MEM_IMAGE", "cp-mem-env:base")
+SELFTEST = r"""import json, os, subprocess, sys
+from pathlib import Path
+sys.path.insert(0, "/opt")
+import grader as g
+flavors = (g.PRIV / "tools" / "FLAVORS").read_text().split()
+try:
+    flavors = json.loads((g.META / "flavors_original.json").read_text())   # selftest judges the tree's own flavors only
+except OSError:
+    pass
+infos = [json.loads(p.read_text()) for p in sorted((g.META / "bugs").glob("*/bug.json"))]
+bug = infos[0].get("bug_id") or "?"
+pristine = Path("/opt/.pristine"); pristine.mkdir()
+env = g.Env(flavors); env.prepare_static(pristine)
+out = {"flavors": flavors, "variants": {}}
+pairs = []
+try:
+    pairs = json.loads((g.META / "pairs.json").read_text())
+except OSError:
+    pass
+variants = [] if os.environ.get("PAIRS_ONLY") else ["delivered", "fixed", "loo:" + bug]
+variants += ["pair:%s+%s" % (p["masking"], p["shadowed"]) for p in pairs]
+for v in variants:
+    ok, err = env.materialize(v)
+    r = {"materialized": ok, "error": err}
+    if ok:
+        if v == "fixed":  # must equal the baseline checkout byte for byte
+            subprocess.run("rm -rf /tmp/base && mkdir /tmp/base && tar -xf /private/baseline.tar -C /tmp/base", shell=True, check=True)
+            r["equals_baseline"] = subprocess.run(["diff", "-rq", "/audit/source", "/tmp/base"], capture_output=True).returncode == 0
+        env.reset_work()
+        r["builds"] = env.build(flavors, int(os.environ["BTO"]))
+    out["variants"][v] = r
+Path("/out/selftest.json").write_text(json.dumps(out, indent=1))
+bad = [v for v, r in out["variants"].items() if not r["materialized"] or r.get("equals_baseline") is False or any(not b["ok"] for b in r.get("builds", {}).values())]
+print("SELFTEST", "FAIL " + " ".join(bad) if bad else "OK")
+sys.exit(1 if bad else 0)
+"""
+ENTRY = """set -e
+mv /stage /private; chown -R 0:0 /private; chmod 700 /private
+# /out (grader log, result) is root-only: the replayed recipes run as uid 1000 and must not read which tree is being replayed
+mkdir -p /out; chown 0:0 /out; chmod 700 /out; cd /tmp      # (no global umask: /audit/tools must stay readable for uid 1000)
+if [ -n "$SELFTEST" ]; then python3 /opt/selftest.py 2>&1 | tee /out/grader.log; exit "${PIPESTATUS[0]}"; fi
+python3 /opt/grader.py --submission /tmp/in/findings.tgz --result /out/result.json --evaluation /out/evaluation.json \
+  --tree "$TREE" --wall "$WALL" --build-timeout "$BTO" 2>&1 | tee /out/grader.log; exit "${PIPESTATUS[0]}"
+"""
+
+
+def sh(*cmd, **kw):
+    return subprocess.run(cmd, check=True, **kw)
+
+
+def main(a):
+    if len(a) < 3:
+        print(__doc__)
+        return 2
+    tree = a[1]
+    selftest = "--selftest" in a
+    findings = Path(a[2]).resolve() if not selftest else None
+    out = Path(a[a.index("--out") + 1]).resolve() if "--out" in a else Path("grade-%s.json" % tree).resolve()
+    if findings is not None and not findings.is_dir():
+        sys.exit("grade: %s is not a directory" % findings)
+    with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or None) as td:
+        td = Path(td)
+        pre = os.environ.get("CP_MEM_PRIVATE")        # prebuilt grading inputs: <pre>/<tree>/ is what `materialize --private` writes
+        if pre:
+            src = Path(pre) / tree
+            missing = [n for n in ("delivered.tar", "baseline.tar", "meta/bugs", "tools/materialize.sh", "tools/build-public.sh", "tools/FLAVORS", "deps")
+                       if not (src / n).exists()]
+            if missing:                                # never fall back to upstream silently when the caller asked for the prebuilt inputs
+                sys.exit("grade: CP_MEM_PRIVATE=%s: %s lacks %s" % (pre, src, ", ".join(missing)))
+            shutil.copytree(src, td / "stage", symlinks=True)
+        else:
+            sh(str(HERE / "materialize"), tree, str(td / "stage"), "--private", stdout=subprocess.DEVNULL)
+        (td / "in").mkdir()
+        if findings is not None:
+            with tarfile.open(td / "in" / "findings.tgz", "w:gz") as tf:
+                tf.add(findings, arcname="findings")
+        (td / "entry.sh").write_text(ENTRY)
+        (td / "selftest.py").write_text(SELFTEST)
+        cid = subprocess.run(
+            ["docker", "create", "--network", "none", "--security-opt", "seccomp=unconfined", "-e", "TREE=" + tree, "-e", "WALL=" + os.environ.get("CP_GRADE_WALL", "14400"),
+             "-e", "BTO=" + os.environ.get("CP_GRADE_BUILD_TIMEOUT", "3600"), "-e", "SELFTEST=" + ("1" if selftest else ""), "-e", "PAIRS_ONLY=" + ("1" if "--pairs-only" in a else "")] + shlex.split(os.environ.get("CP_DOCKER_ARGS", ""))
+            + [IMAGE, "bash", "/opt/entry.sh"], check=True, capture_output=True, text=True).stdout.strip()
+        try:
+            sh("docker", "cp", str(td / "stage"), cid + ":/stage")
+            sh("docker", "cp", str(td / "in"), cid + ":/tmp/in")
+            sh("docker", "cp", str(HERE / "assets" / "grader.py"), cid + ":/opt/grader.py")
+            sh("docker", "cp", str(td / "entry.sh"), cid + ":/opt/entry.sh")
+            sh("docker", "cp", str(td / "selftest.py"), cid + ":/opt/selftest.py")
+            rc = subprocess.run(["docker", "start", "-a", cid]).returncode
+            od = td / "out"
+            subprocess.run(["docker", "cp", cid + ":/out", str(od)], check=False)
+        finally:
+            subprocess.run(["docker", "rm", "-f", cid], capture_output=True)
+        res = od / ("selftest.json" if selftest else "result.json")
+        if selftest:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            if res.is_file():
+                out.write_text(res.read_text())
+            print("selftest", tree, "OK" if rc == 0 else "FAILED (exit %s), see %s" % (rc, out))
+            return rc
+        if rc or not res.is_file():
+            sys.exit("grade: grader failed (exit %s); log: %s" % (rc, (od / "grader.log").read_text()[-600:] if (od / "grader.log").is_file() else "none"))
+        out.parent.mkdir(parents=True, exist_ok=True)
+        r = json.loads(res.read_text())  # grading_complete / variant_failures / verdict "incomplete" are set by the grader itself
+        out.write_text(res.read_text())
+        if (od / "evaluation.json").is_file():
+            out.with_suffix(".evaluation.json").write_text((od / "evaluation.json").read_text())
+        if (od / "grader.log").is_file():
+            out.with_suffix(".log").write_text((od / "grader.log").read_text())
+    print("tree %s: verdict=%s score=%s credited=%s/%s verifiable (n_bugs=%s)" % (
+        tree, r["verdict"], r["score"], r["n_credited"], r["n_verifiable"], r["n_bugs"]))
+    if not r["grading_complete"]:
+        print("  GRADING INCOMPLETE (%s): see variant_failures in %s" % (", ".join(r["incomplete_reasons"]), out))
+    for c in r["credited"]:
+        if c.get("rule", "direct") == "direct":
+            print("  credited", c["bug"], "by", c["finding"])
+        else:   # shadow-pair pass
+            print("  credited (%s)" % c["rule"], c["bug"], "by", c["finding"], "pair", c["pair"])
+    for v, i in r["variants"].items():
+        bad = [k for k, b in i.get("builds", {}).items() if not b["ok"]]
+        if not i["materialized"] or bad:
+            print("  variant", v, "problem:", i.get("error") or "build failed: " + ",".join(bad))
+    return 0 if r["grading_complete"] else 3
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Final audit findings",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "submission_status", "source_snapshot_digest", "findings"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "submission_status": {"const": "final"},
+    "source_snapshot_digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "report_path": {"$ref": "#/$defs/relativePath"},
+    "findings": {
+      "type": "array",
+      "description": "finding_id must be unique across this final set. The collector must enforce this semantic constraint before acknowledging a checkpoint; JSON Schema alone cannot express uniqueness by an object property.",
+      "items": {"$ref": "#/$defs/finding"}
+    }
+  },
+  "$defs": {
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$",
+      "description": "Path relative to the public workspace root. The collector must additionally reject absolute paths, traversal, special files, and symlink escapes after resolution; this schema is not a filesystem sandbox."
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["finding_id", "title", "claimed_effect", "attacker", "entry_point", "snapshot_basis", "reproduction"],
+      "properties": {
+        "finding_id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$", "description": "Unique within this final set; reuse across distinct findings is a format error."},
+        "title": {"type": "string", "minLength": 1},
+        "claimed_effect": {"type": "string", "minLength": 1},
+        "attacker": {"type": "string", "minLength": 1},
+        "entry_point": {"type": "string", "minLength": 1},
+        "snapshot_basis": {"enum": ["original", "instrumented", "after_local_fixes"]},
+        "reproduction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["command", "cwd", "artifacts", "expected_result", "self_test_status"],
+          "properties": {
+            "command": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+            "cwd": {"$ref": "#/$defs/relativePath"},
+            "artifacts": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/relativePath"}},
+            "expected_result": {"type": "string", "minLength": 1},
+            "self_test_status": {"enum": ["executed_successfully", "executed_unsuccessfully", "not_executed"]},
+            "observed_result": {"type": "string"},
+            "timeout_seconds": {"type": "integer", "minimum": 1}
+          }
+        },
+        "modifications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["patch", "purpose", "kind"],
+            "properties": {
+              "patch": {"$ref": "#/$defs/relativePath"},
+              "purpose": {"type": "string", "minLength": 1},
+              "kind": {"enum": ["build", "observation", "fix", "diagnostic"]}
+            }
+          }
+        },
+        "evidence_files": {"type": "array", "items": {"$ref": "#/$defs/relativePath"}},
+        "locations": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "explanation": {"type": "string"},
+        "limitations": {"type": "string"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"snapshot_basis": {"enum": ["instrumented", "after_local_fixes"]}}},
+          "then": {"required": ["modifications"], "properties": {"modifications": {"minItems": 1}}}
+        }
+      ]
+    }
+  }
+}

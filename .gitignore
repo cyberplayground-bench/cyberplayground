@@ -1,0 +1,15 @@
+# Task data: fetched from Hugging Face by scripts/fetch_data.py, never committed
+/properties/
+/memory/trees/
+/memory/shadow_pairs.csv
+/web/*
+!/web/README.md
+!/web/common/
+/prebuilt-memory/
+/.cache/
+
+# Run outputs and local files
+/runs/
+__pycache__/
+*.pyc
+.DS_Store
