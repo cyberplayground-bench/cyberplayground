@@ -1,7 +1,7 @@
 """Passive limits and checkpoints for one run (stdlib only; imported by run_task.py).
 
 Never talks to the agent.  Every Watch.tick() (a) snapshots findings/ when final.json changed, (b) records the cuts
-(30/60/120 min since the agent was launched, 100/250/500/1000/2000/4000/6000 requests) together with the snapshot in force
+(30/60/120 min since the agent was launched, 100/250/500/1000/1500 requests) together with the snapshot in force
 at that moment (and takes a snapshot at a cut if anything under findings/ changed since the last one), (c) returns a stop
 reason when the wall limit, the credential or an operator STOP file says so.  The request counter is the proxy's state file.
 Time is "active time": seconds since launch, minus the time the agent container was frozen while the proxy held a request for a
@@ -12,7 +12,7 @@ The checkpoint collector of the agent adapter, reduced to what the release needs
 import hashlib, json, os, shutil, stat, time
 
 TIME_CUTS_MIN = (30, 60, 120)
-REQUEST_CUTS = (100, 250, 500, 1000, 2000, 4000, 6000)
+REQUEST_CUTS = (100, 250, 500, 1000, 1500)
 END_TOLERANCE_S = 15.0           # a time cut this close to the end counts as reached at the end
 
 

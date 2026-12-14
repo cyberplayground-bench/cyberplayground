@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run ONE CyberPlayground task (web or memory) with Claude Code as the audited agent, under the fixed experiment settings.
 
-usage: run_task.py --task TASK [--setting default|subagent] [--model haiku] [--effort max] [--wall 7200] [--cap 6000] [--out-dir DIR]
+usage: run_task.py --task TASK [--setting default|subagent] [--model haiku] [--effort max] [--wall 7200] [--cap 1500] [--out-dir DIR]
 TASK: web single case 'UNIT/CASE', web merged task 'TASK_ID' (or 'TASK_ID MEMBER'), memory tree 'json-c-t01'.
 
 Pipeline (all docker work is in one dedicated docker-in-docker daemon, see CONFIG):
@@ -76,7 +76,7 @@ ap.add_argument("--setting", choices=("default", "subagent"), default="default")
 ap.add_argument("--model", default="haiku")
 ap.add_argument("--effort", default="max", help="Claude Code --effort level (default max, as in the recorded runs)")
 ap.add_argument("--wall", type=int, default=7200, help="wall limit in seconds, enforced from outside")
-ap.add_argument("--cap", "--request-cap", dest="cap", type=int, default=6000, help="model request cap, enforced by the proxy")
+ap.add_argument("--cap", "--request-cap", dest="cap", type=int, default=1500, help="turn cap (model requests), enforced by the proxy")
 ap.add_argument("--out-dir", default=str(RELEASE.parent / "runs" / "run"), help="parent directory; the run goes into OUT_DIR/<run id>")
 ap.add_argument("--lane", type=int, default=0, help="1..%d (default: first free): subnet 10.88.<lane>.0/24 and app port base 26000+100*lane" % MAX_LANE)
 ap.add_argument("--web-root", default=str(RELEASE / "web"))

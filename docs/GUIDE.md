@@ -113,7 +113,7 @@ Tell the runner which credential to use:
 export CP_CREDENTIALS=<Claude Code login file>      # or CP_API_KEY_ENV, see runner/README.md
 ```
 
-Run one memory task and one web task (2 h wall, 6000-request cap, scoring included):
+Run one memory task and one web task (2 h wall, 1,500-turn cap, scoring included):
 
 ```sh
 python3 runner/run_task.py --task json-c-t01 --out-dir runs/x

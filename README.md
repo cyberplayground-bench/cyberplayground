@@ -7,7 +7,7 @@
 
 <h1 align="center">CyberPlayground</h1>
 
-<p align="center"><b>A controllable benchmark for agentic vulnerability discovery</b></p>
+<p align="center"><b>A controllable benchmark for repository-level agentic vulnerability discovery</b></p>
 
 <p align="center">
   <a href="https://cyberplayground-bench.github.io"><img src="https://img.shields.io/badge/Website-cyberplayground--bench.github.io-3987e5?style=flat" alt="Website: cyberplayground-bench.github.io"></a>
@@ -86,7 +86,7 @@ and `runner/` take. `python3 scripts/fetch_data.py --list` shows both.
 
 ### Run the reference agent
 
-The reference runner audits a task with Claude Code under the fixed settings (2 hours, 6,000 requests) and scores the result.
+The reference runner audits a task with Claude Code under the fixed settings (2 hours, 1,500 turns) and scores the result.
 It fetches the upstream source of a project on first use.
 
 ```bash
@@ -111,7 +111,8 @@ For a web task pass `--task "$(python3 scripts/workspace.py --local-id dokuwiki-
 
 ## Leaderboard
 
-Results are self-reported and listed after a check of the run records. See [SUBMISSION.md](SUBMISSION.md).
+The current results are on the [website](https://cyberplayground-bench.github.io/#leaderboard). Results are self-reported and
+listed after a check of the run records. See [SUBMISSION.md](SUBMISSION.md).
 
 ## Citation
 

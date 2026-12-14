@@ -1,6 +1,6 @@
 # Reference runner: Claude Code as the audited agent (web and memory tasks)
 
-Runs tasks under the fixed settings (2 h wall, 6000-request cap, budget not disclosed, passive checkpoints, offline), scores them and keeps the transcript.
+Runs tasks under the fixed settings (2 h wall, 1,500-turn cap, budget not disclosed, passive checkpoints, offline), scores them and keeps the transcript.
 Python 3.12+ (stdlib only) on the host; every container runs in the docker daemon your `DOCKER_HOST` points to (an ordinary local daemon is fine).
 Files: `run_task.py` (one task), `campaign.py` (many tasks, resumable), `proxy.py` (model proxy), `watch.py` (limits, checkpoints), `fwd.py`, `Dockerfile`.
 
@@ -29,7 +29,7 @@ python3 runner/run_task.py --task json-c-t01 --out-dir runs/x                   
 python3 runner/run_task.py --task 'dokuwiki-e674707568da/p3_dokuwiki_config_numeric_pattern_searchnslimit_0001' --out-dir runs/x   # web single case
 python3 runner/run_task.py --task answer-6744295fa888-m1 --setting subagent --out-dir runs/x                   # web merged task
 ```
-Options: `--setting default|subagent`, `--model haiku`, `--effort max`, `--wall 7200`, `--cap 6000`, `--no-model-io` (do not keep raw model traffic),
+Options: `--setting default|subagent`, `--model haiku`, `--effort max`, `--wall 7200`, `--cap 1500`, `--no-model-io` (do not keep raw model traffic),
 `--skip-grade` (score later), `--hold-usage-limit` (wait out an account usage limit instead of failing), `--setup-only` (prepare the workspace, start the
 environment, run the isolation test, tear down; no agent, no model request; used for environment regression sweeps; `CP_SETUP_HOLD_S=<s>` waits and re-runs the
 env health check after the isolation test). The last stdout line is the result as JSON.
@@ -71,7 +71,7 @@ listed at start (`python3 runner/campaign.py --show-conflicts` prints them for a
   no oracle, grader or credentials. A private `--internal` network holds the app containers (web) and a sidecar that relays only to the model proxy (and runs the benchmark's receiver
   for web). An isolation test from inside the container (public IPs, host ports and DNS closed; only app, receiver and proxy answer) gates every run.
 - Wall: the runner kills the container at the limit and collects `findings/`. Cap: the proxy counts `POST /v1/messages` (CLI retries count, sub-agents share it) and answers 403
-  beyond it. Checkpoints: snapshots of `findings/` on each `final.json` change and cuts at 30/60/120 minutes **after launch** and at 100/250/500/1000/2000/4000/6000 requests;
+  beyond it. Checkpoints: snapshots of `findings/` on each `final.json` change and cuts at 30/60/120 minutes **after launch** and at 100/250/500/1000/1500 turns (model requests);
   each cut records the snapshot in force, and a cut reached at the end is recorded with the end state. They are collected passively and never scored per cut.
   One result per run: the final `final.json`; if it is missing or fails the scorer's structural check, the newest snapshot that passes it (and matches its recorded sha256) is scored instead.
 - Afterwards `source/` is re-verified, then web `case.py judge` / `judge-task` (lab ports are locked, so runs whose labs share a port take turns) or memory `tools/grade`.

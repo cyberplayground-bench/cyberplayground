@@ -2,7 +2,7 @@
 """Resumable campaign: run many tasks through run_task.py, N at a time.
 
 usage: campaign.py --out DIR --tasks all|web|memory|FILE [--settings default[,subagent]] [--parallel N] [--only REGEX]
-                   [--model haiku] [--effort max] [--wall 7200] [--cap 6000] [--retry-infra 1] [--gate-timeout 3600] [--dry-run]
+                   [--model haiku] [--effort max] [--wall 7200] [--cap 1500] [--retry-infra 1] [--gate-timeout 3600] [--dry-run]
                    [-- extra run_task.py options, e.g. --no-model-io --skip-grade]
 FILE: one task per line, 'TASK [setting]' ('#' comments); TASK as for run_task.py (web 'UNIT/CASE' or merged 'TASK_ID', memory 'json-c-t01').
 
@@ -36,7 +36,7 @@ ap.add_argument("--only", default=None)
 ap.add_argument("--model", default="haiku")
 ap.add_argument("--effort", default="max")
 ap.add_argument("--wall", type=int, default=7200)
-ap.add_argument("--cap", type=int, default=6000)
+ap.add_argument("--cap", type=int, default=1500)
 ap.add_argument("--retry-infra", type=int, default=1)
 ap.add_argument("--min-mem-gb", type=float, default=24.0, help="do not start a run below this much available host memory")
 ap.add_argument("--max-images-gb", type=float, default=55.0, help="do not start a run while the daemon's image store is above this")

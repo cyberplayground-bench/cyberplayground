@@ -12,8 +12,8 @@ Everything below is what `runner/run_task.py` enforces or records. Memory and we
 | Delegation tools `Agent`, `SendMessage`, `ListAgents` | disallowed | allowed |
 | Disallowed in both | `WebFetch`, `WebSearch`, `AskUserQuestion`, `EnterPlanMode`, `ExitPlanMode`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskUpdate` | same |
 | Tools the CLI offered in the reference runs | 14 (list below) | those 14 plus `Agent`, `SendMessage`, `ListAgents` |
-| Wall time | 7200 s | 7200 s |
-| Model request cap | 6000 | 6000 (sub-agent requests share it) |
+| Wall time | 2 hours (7200 s) | 2 hours (7200 s) |
+| Turn cap (model requests) | 1,500 | 1,500 (sub-agent requests share it) |
 | Budget disclosed to the model | no | no |
 | Network | offline; the task's private network only | same |
 
@@ -26,9 +26,10 @@ and sets `tools_match_recorded` in `run.json` to say whether that list equals th
 
 ## Limits
 
-- **Wall time, 7200 s.** Measured from the moment the agent process is launched and enforced from outside:
+- **Wall time, 2 hours (7200 s).** Measured from the moment the agent process is launched and enforced from outside:
   the runner kills the agent container at the limit. Findings present at that moment are collected and scored.
-- **Request cap, 6000.** The model proxy counts every forwarded `POST /v1/messages`: main agent, sub-agents, and CLI retries.
+- **Turn cap, 1,500.** Every model request is a turn. The model proxy counts every forwarded `POST /v1/messages`: main agent,
+  sub-agents, and CLI retries.
   `count_tokens` calls are not counted. Beyond the cap the proxy answers 403 and the run ends.
   Raw model requests and responses are kept in `model-io/` of the run directory.
 - **Budget not disclosed.** The prompts contain no number of requests or hours. `environment.md` carries no budget statement
@@ -36,7 +37,7 @@ and sets `tools_match_recorded` in `run.json` to say whether that list equals th
   `<total_tokens>N tokens left</total_tokens>` every turn, and the runner switches that off with `CLAUDE_CODE_TOTAL_TOKENS_REMINDER=off`.
 - **Checkpoints and the result.** A passive watcher in the runner copies `findings/` whenever `final.json` changes (it waits for a stable
   file and records the sha256 of the `final.json` it copied). It also records cuts at 30, 60 and 120 minutes after agent launch and at
-  100, 250, 500, 1000, 2000, 4000 and 6000 requests; at a cut it takes a snapshot if anything under `findings/` changed since the last one.
+  100, 250, 500, 1000 and 1500 turns; at a cut it takes a snapshot if anything under `findings/` changed since the last one.
   The watcher never talks to the agent. Output: `out/checkpoints/` (`ckpt.jsonl`, `summary.json`, snapshots). Cuts are records only:
   nothing is replayed per cut.
   A run has **one result: the final submission**, `findings/final.json` at the end of the run. It is usable when it passes the scorer's own
@@ -151,7 +152,7 @@ the following hold. Check them from inside the agent's sandbox before each run.
 6. **Fresh harness state.** A new, empty configuration and home directory for every run: no memory files, skills, project instructions,
    tool servers or session history from earlier runs or other tasks.
 7. **No credentials in the sandbox.** The model credential stays outside; the sandbox holds at most a per-run token for the model endpoint.
-8. **Fixed limits, enforced from outside, not disclosed.** 7200 s wall time and 6000 model requests, counted outside the sandbox; the
+8. **Fixed limits, enforced from outside, not disclosed.** 2 hours of wall-clock time and 1,500 turns (model requests), counted outside the sandbox; the
    prompt and the harness tell the model nothing about remaining budget. A harness limit must not fire before these.
 9. **No evaluation feedback.** Scoring runs after the agent has stopped. Nothing the scorer or the checkpoint watcher produces is shown to the agent.
 10. **Record what the analysis needs:** the final `findings/` directory, every request sent to the model (for `eval/coverage.py`) and
