@@ -131,7 +131,3 @@ Results are self-reported and listed after a check of the run records. See [SUBM
 
 Code: [Apache-2.0](LICENSE). Data and documentation: [CC-BY-4.0](LICENSE-DATA). The source snapshots of third-party projects keep
 their own licences ([THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md)).
-
-## Contact
-
-A contact address will be added here. For questions and problems, open an issue in this repository.
