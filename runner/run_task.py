@@ -50,7 +50,7 @@ def _agent_uid():
     return "%d:%d" % (os.getuid(), os.getgid()) if os.getuid() != 0 else "1000:1000"      # never root; workspaces are chowned to it
 AGENT_UID = _agent_uid()
 DKEY = hashlib.sha1(("%s|%s" % (os.environ.get("DOCKER_HOST", ""), DIND)).encode()).hexdigest()[:8]    # one daemon = one set of lanes, ports, projects
-BUDGET_RE = re.compile(r"\b(1000 total model requests|21600 seconds|6 hours|model requests?)\b", re.I)
+BUDGET_RE = re.compile(r"\bmodel requests?\b", re.I)
 INFRA_RX = re.compile(r"port is already allocated|address already in use|driver failed programming|Bind for|TLS handshake timeout|i/o timeout|"
                       r"connection reset|Temporary failure in name resolution|toomanyrequests|unexpected EOF|failed to resolve|no such host|"
                       r"Connection timed out", re.I)

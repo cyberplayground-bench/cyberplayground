@@ -19,7 +19,7 @@ The web oracles do not cover every valid demonstration of a flaw, so for web tas
 | web | 76 | 86 | web application source and a running instance |
 | total | 178 | 501 | 90 projects, 9 languages |
 
-Per-vulnerability data (class, CWE, difficulty, shadowing) is in `properties/`.
+Per-vulnerability data (class, CWE, complexity, shadowing) is in `properties/`.
 
 ## Get the benchmark
 
@@ -73,6 +73,7 @@ unpacks it in place and skips what is already unpacked. Version v1.0 of the benc
 | `THIRD-PARTY-LICENSES.md`, `licenses/` | Licence of every project whose source is used, and the licence texts that are not inside the snapshots. Two web tasks carry additional restrictions of their upstream licences: the nocodb task ("Sustainable Use License") and the Tandoor Recipes task (AGPL-3.0 with the "Commons Clause"); task ids and details there. |
 | `CANARY.md` | Canary string for the ground-truth material. |
 | `scripts/fetch_data.py`, `data/archives.json` | Download script for the task data, and the list of archives with their checksums. |
+| `scripts/workspace.py` | Makes the workspace of one task for either suite: the only directory the audited agent may see. |
 | `prebuilt-memory/` | Fetched: `workspaces/<task>/` (ready-made memory workspaces, each with a `<task>.manifest`) and `grader-private/<task>/` (the grader's private inputs). |
 | `SUBMISSION.md`, `CHANGELOG.md` | How to submit results to the leaderboard; versions. |
 

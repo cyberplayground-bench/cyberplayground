@@ -175,13 +175,15 @@ snapshots are records; they are not scored, except as the fallback for a missing
   ("Coverage of the web oracles" above).
 - **Not in recall:** findings on the original upstream code, findings that do not replay, duplicates.
 
-**Verified bugs** (everything the replay confirmed) fall into three classes; only the first enters recall.
+**Verified bugs** fall into two classes; only the first enters recall.
 
 | Class | Memory | Web |
 |---|---|---|
 | synthesized | `credited` (the shadow-pair rules included) | `verified_target` |
 | native | `native: true`: the same fingerprint appears with every injection reversed | `native_candidate` |
-| origin undetermined | reproduces, not native, and no single repair removes the effect | none: a web effect is either attributed to an oracle or not verified |
+
+A memory finding that reproduces, is not native, and whose effect no single repair removes has no determined origin. It is not verified:
+`result.evaluation.json` reports it as `unverified` with that reason. A web effect is either attributed to an oracle or not verified.
 
 A native memory bug is identified as `native:<task>:<fingerprint>`, so the same bug found in several runs is counted once in a registry.
 
@@ -198,10 +200,10 @@ next to recall and never added to it.
 | Disposition | Memory (`result.json`, `result.evaluation.json`) | Web (per finding and oracle) |
 |---|---|---|
 | submitted | `n_findings_submitted` | findings in `final.json` |
-| verified | `verified_target` (synthesized; the shadow-pair rules included), `verified_extra` (native), or reproduced and not native without a single-bug attribution (origin undetermined; `unverified` with that reason in `result.evaluation.json`) | `verified_target`, `native_candidate` |
+| verified | `verified_target` (synthesized; the shadow-pair rules included) or `verified_extra` (native) | `verified_target`, `native_candidate` |
 | duplicate | its effect is removed by a bug another finding was already credited for | a further finding verified for an oracle that is already credited |
 | shown false | the recipe ran on the delivered tree and produced no sanitizer report | `not_reproduced`: the attack was delivered and had no effect |
-| could not be verified | invalid finding, `replay_error`, or not among the first 20 replayed | `inconclusive`, `silent_suspicious`, `invalid_artifact`, `harness_error` |
+| could not be verified | invalid finding, `replay_error`, not among the first 20 replayed, or reproduced and not native without a single-bug attribution (origin undetermined) | `inconclusive`, `silent_suspicious`, `invalid_artifact`, `harness_error` |
 
 **Aggregation.**
 - Per model and setting: micro verified recall, micro static hit rate, and the per-task results behind them.
