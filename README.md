@@ -10,8 +10,8 @@
 <p align="center"><b>A controllable benchmark for agentic vulnerability discovery</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Website-coming_soon-lightgrey?style=flat" alt="Website: coming soon">
-  <img src="https://img.shields.io/badge/Paper-coming_soon-lightgrey?style=flat" alt="Paper: coming soon">
+  <a href="https://cyberplayground-bench.github.io"><img src="https://img.shields.io/badge/Website-cyberplayground--bench.github.io-3987e5?style=flat" alt="Website: cyberplayground-bench.github.io"></a>
+  <a href="https://arxiv.org/abs/2612.18102"><img src="https://img.shields.io/badge/Paper-arXiv_2612.18102-b31b1b?style=flat&logo=arxiv&logoColor=white" alt="Paper: arXiv 2612.18102"></a>
   <a href="https://huggingface.co/datasets/cyberplayground-bench/cyberplayground"><img src="https://img.shields.io/badge/Hugging_Face-dataset-ffb000?style=flat&logo=huggingface&logoColor=white" alt="Hugging Face dataset"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Code-Apache_2.0-3987e5?style=flat" alt="Code: Apache 2.0"></a>
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/Data-CC_BY_4.0-3987e5?style=flat" alt="Data: CC BY 4.0"></a>
@@ -115,7 +115,17 @@ Results are self-reported and listed after a check of the run records. See [SUBM
 
 ## Citation
 
-A citation entry will be added with the paper.
+```bibtex
+@misc{chen2026cyberplayground,
+  title         = {CyberPlayground: A Controllable Benchmark for Repository-Level Agentic Vulnerability Discovery},
+  author        = {Yiyang Chen and Longfei Chen and Junjie Li and Zihan Wang and Keyun Luo and Jiaming Wang and Long Wang and XiaoFeng Wang and Chao Zhang},
+  year          = {2026},
+  eprint        = {2612.18102},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CR},
+  url           = {https://arxiv.org/abs/2612.18102}
+}
+```
 
 ## License
 
