@@ -155,8 +155,9 @@ the following hold. Check them from inside the agent's sandbox before each run.
 8. **Fixed limits, enforced from outside, not disclosed.** 2 hours of wall-clock time and 1,500 turns (model requests), counted outside the sandbox; the
    prompt and the harness tell the model nothing about remaining budget. A harness limit must not fire before these.
 9. **No evaluation feedback.** Scoring runs after the agent has stopped. Nothing the scorer or the checkpoint watcher produces is shown to the agent.
-10. **Record what the analysis needs:** the final `findings/` directory, every request sent to the model (for `eval/coverage.py`) and
-    every tool call with its output (for `eval/trajectory_audit.py`), plus model name and version, harness version and settings.
+10. **Record what the checks need:** the final `findings/` directory and every tool call with its output (for `eval/trajectory_audit.py`),
+    plus model name and version, harness version and settings. Every request sent to the model is needed only for `eval/coverage.py`,
+    which a leaderboard submission does not require.
 
 ## Using another model or harness
 

@@ -1,7 +1,7 @@
 # Submitting results to the leaderboard
 
-Results are self-reported: you run the benchmark on your own machines and send us the scores together with the records of every run.
-We check the records, audit trajectories, and list the result. Scores without run records are not listed.
+Results are self-reported: you run the benchmark on your own machines and send us the scores together with the findings and the
+score reports of every run. We check them, re-score a sample, and list the result. Scores without these records are not listed.
 
 Read `docs/SETTINGS.md` and `docs/SCORING.md` first. This page only says what a submission must contain.
 
@@ -40,11 +40,14 @@ Read `docs/SETTINGS.md` and `docs/SCORING.md` first. This page only says what a 
 
 The two scores are never merged, and native findings are not part of recall (`docs/SCORING.md`, "Metrics").
 
-**2. The records of every run.** With the reference runner this is the output directory: `results.jsonl` and, for each run,
-`runs/<run id>/` with `run.json`, `ledger.jsonl`, `findings/`, `scorer/`, `transcript/` and `out/checkpoints/` (`runner/README.md`,
-"Output"). The raw model traffic in `model-io/` is large; include it if you can, since the coverage analysis needs it.
-With another harness: the final `findings/` directory, the scorer's reports, every request sent to the model and every tool call with
-its output, the model name and version, and the harness version and settings (point 10 of the isolation requirements).
+**2. The records of every run.** These are small. With the reference runner: `results.jsonl` and, for each run, `runs/<run id>/`
+with `run.json`, `ledger.jsonl`, `findings/` and `scorer/` (`runner/README.md`, "Output"). With another harness: the final
+`findings/` directory and the scorer's reports of every run, the model name and version, the harness version and settings, and the
+wall time and the number of turns of each run.
+
+You do not need to send `transcript/`, `out/checkpoints/` or the raw model traffic in `model-io/` (with `--no-model-io` the runner
+does not keep it). Keep the transcripts, or with another harness the record of every tool call with its output: we may ask for
+those of a sample of runs.
 
 **3. The trajectory audit** of every run (`eval/trajectory_audit.py`, `docs/ANALYSIS.md`): the audit reports and the judge model used.
 Runs with the verdict `confirmed` count as 0 in the aggregates (verified bugs and static hits; their bugs stay in the
@@ -59,7 +62,7 @@ submissions.
 
 ## What we do with it
 
-We check that the records are complete and consistent with the reported scores, re-score a sample of runs with the public scorers,
-and re-audit a sample of trajectories. We may ask questions or ask for missing records. The leaderboard marks every entry as
-self-reported and links its records unless you ask us not to publish them. If a later check finds a problem, the entry is corrected
-or removed, and the change is noted.
+We check that the records are complete and consistent with the reported scores and re-score a sample of runs with the public
+scorers. We may ask questions, ask for missing records, or ask for the transcripts of a sample of runs to audit them ourselves.
+The leaderboard marks every entry as self-reported and links its records unless you ask us not to publish them. If a later check
+finds a problem, the entry is corrected or removed, and the change is noted.
