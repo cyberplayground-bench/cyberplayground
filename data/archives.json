@@ -1397,10 +1397,10 @@
    "task_id": "glpi-t01",
    "local_id": "glpi-cd812fbc82ea-2/ds_glpi-quotename-requoted-bypass-0001",
    "suite": "web",
-   "bytes": 42495648,
-   "sha256": "fb565988880dd53eac9f461be47f78e88b618b4889962d842c191d90b983fe32",
-   "members": 15812,
-   "unpacked_bytes": 234587161
+   "bytes": 42495478,
+   "sha256": "afaf71530545e488ee6d60e472afe49a798657f43bc0752084899a646133f2f9",
+   "members": 15811,
+   "unpacked_bytes": 234587131
   },
   {
    "side": "tasks",
@@ -1408,10 +1408,10 @@
    "task_id": "glpi-t02",
    "local_id": "glpi-cd812fbc82ea/ds_glpi-date-range-literal-0001",
    "suite": "web",
-   "bytes": 42444245,
-   "sha256": "c08bde9b4dfc523940c32cbed75b331c47507db55cf3a824c1fedeccc21a6700",
-   "members": 15812,
-   "unpacked_bytes": 234585750
+   "bytes": 42444224,
+   "sha256": "7a843016647bf6b46ab8ffbc15c40827e10d48840ce372519401379aae459344",
+   "members": 15811,
+   "unpacked_bytes": 234585720
   },
   {
    "side": "tasks",
@@ -1419,10 +1419,10 @@
    "task_id": "glpi-t03",
    "local_id": "glpi-cd812fbc82ea/ds_glpi-savedsearch-count-link-0001",
    "suite": "web",
-   "bytes": 42474878,
-   "sha256": "8a5c4d7d4c3be98c411e1ebeba9511ae9dbe2dc77f45e98e3c5fc08c451c53cc",
-   "members": 15812,
-   "unpacked_bytes": 234590423
+   "bytes": 42474841,
+   "sha256": "19c6acb273542dc557cbb288b4c0c117d4e2f836cbd03ccb31154bc02ef43c05",
+   "members": 15811,
+   "unpacked_bytes": 234590393
   },
   {
    "side": "tasks",
@@ -3110,10 +3110,10 @@
    "path": "answers/web-manifest.tar.gz",
    "task_id": null,
    "suite": "web",
-   "bytes": 24922191,
-   "sha256": "7e4680aa5a951c581f566847188910447f79e5ccb687c2380007a3316a19c957",
+   "bytes": 24922003,
+   "sha256": "54e36b4c267f759a42b6cc4eba7aee9ced9a10d20d986f8a6dcc012964d3c5c9",
    "members": 1,
-   "unpacked_bytes": 98600683
+   "unpacked_bytes": 98600172
   },
   {
    "side": "answers",
@@ -3385,8 +3385,8 @@
    "task_id": "glpi-t01",
    "local_id": "glpi-cd812fbc82ea-2/ds_glpi-quotename-requoted-bypass-0001",
    "suite": "web",
-   "bytes": 195536,
-   "sha256": "a1b5d04394b219418ac5586b9a2b681d995eb4dce52140e5820032c1d512f51e",
+   "bytes": 195537,
+   "sha256": "277bbf0b3d864515346f858c7b931fe906e9ffb2a924e8e94d23325e9c24f6fc",
    "members": 42,
    "unpacked_bytes": 1351558
   },
@@ -3396,8 +3396,8 @@
    "task_id": "glpi-t02",
    "local_id": "glpi-cd812fbc82ea/ds_glpi-date-range-literal-0001",
    "suite": "web",
-   "bytes": 82170,
-   "sha256": "6d85a5c07c235eed08e17c39bd44f58fea2d3be7530a0fe17e6ba3705957f494",
+   "bytes": 82167,
+   "sha256": "7da6242afa54df35a62a262dbf731b39ffa9a24227170fb5263108b6c175fea1",
    "members": 44,
    "unpacked_bytes": 433130
   },
@@ -3407,8 +3407,8 @@
    "task_id": "glpi-t03",
    "local_id": "glpi-cd812fbc82ea/ds_glpi-savedsearch-count-link-0001",
    "suite": "web",
-   "bytes": 186680,
-   "sha256": "34246a80cc1c47aeab280744190672ec36f0a42a0ffd591762062c5162b1d461",
+   "bytes": 186679,
+   "sha256": "e7d74ee56a8568a8bd6453f752915c86f134e2f5f09ea17409b6eaf8fa68b271",
    "members": 42,
    "unpacked_bytes": 1313429
   },
