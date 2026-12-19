@@ -87,6 +87,7 @@ and `runner/` take. `python3 scripts/fetch_data.py --list` shows both.
 ### Run the reference agent
 
 The reference runner audits a task with Claude Code under the fixed settings (2 hours, 1,500 turns) and scores the result.
+We encourage results with the latest stable Claude Code release or with another harness (`docs/SETTINGS.md`).
 It fetches the upstream source of a project on first use.
 
 ```bash

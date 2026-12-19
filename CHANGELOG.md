@@ -1,7 +1,7 @@
 # Changelog
 
-A version fixes the task set, the ground truth, the prompts, the runner and the scorers; results are
-comparable only within one version.
+A version fixes the task set, the ground truth, the prompts, the run limits and the scorers. Results are
+comparable only within one version. The harness is not part of a version (`docs/SETTINGS.md`).
 
 ## v1.0
 

@@ -9,7 +9,7 @@ Files: `run_task.py` (one task), `campaign.py` (many tasks, resumable), `proxy.p
 - A model credential: the Claude Code login file (`CP_CREDENTIALS`, default `~/.claude/.credentials.json`; read per request, never refreshed here) or an API key
   in an environment variable (`CP_API_KEY_ENV`, see "Other endpoints"). If the model endpoint needs an HTTP proxy: `CP_OUTBOUND_PROXY=host:port`
   (with credentials: `CP_OUTBOUND_PROXY_URL=http://user:pass@host:port`, read from the environment only). There is no default proxy.
-- The images, built once in the daemon (`NPM_REGISTRY` build arg selects an npm mirror; Claude Code is pinned to 2.1.283):
+- The images, built once in the daemon (`NPM_REGISTRY` build arg selects an npm mirror; Claude Code defaults to 2.1.283):
   ```sh
   docker build --network host -t cp-mem-env:base memory/env/                     # memory toolchain (behind a proxy add --build-arg HTTP_PROXY=... HTTPS_PROXY=...)
   docker build -t audit-replay-runtime:v4-beta web/common/toolkit/blind_audit/runtime

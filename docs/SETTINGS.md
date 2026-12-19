@@ -81,7 +81,7 @@ and sets `tools_match_recorded` in `run.json` to say whether that list equals th
 
 | Item | Value |
 |---|---|
-| Harness | Claude Code 2.1.283, installed from npm into `runner/Dockerfile` (pinned) |
+| Harness | Claude Code, installed from npm into `runner/Dockerfile` (2.1.283 by default, the release of the reference runs) |
 | Command | `claude -p --model <model> --effort <effort> --output-format stream-json --verbose --dangerously-skip-permissions --disallowedTools ...` |
 | Model, effort | `--model` (default `haiku`), `--effort` (default `max`) |
 | Output / thinking limits | `CLAUDE_CODE_MAX_OUTPUT_TOKENS=32000`, `MAX_THINKING_TOKENS=31999` |
@@ -124,7 +124,7 @@ versions.
   transitive dependencies (calibre-web, copyparty, ctfd x2, django-defectdojo, healthchecks x2, lektor, linkding, mayan-edms, mealie,
   recipes, sabnzbd, superset x5 tasks, synapse, trac, wagtail-m1, weblate), and a few tool pins given as ranges (`pip<26`, `setuptools<81`).
 - `npm` installs without an enforced lock file: nocodb and nodebb environments (`pnpm` / global tools at fixed versions, their dependency
-  trees resolved at build time) and the runner image (`@anthropic-ai/claude-code` at the fixed version 2.1.283).
+  trees resolved at build time) and the runner image (`@anthropic-ai/claude-code` at the default version 2.1.283).
 With the base image fixed these differences are limited to patch releases within one distribution release or to compatible versions
 of the language packages.
 
@@ -173,5 +173,7 @@ The proxy is the only component that knows the model endpoint. Environment varia
 | `CP_DIND`, `CP_DIND_DOCKER_HOST`, `CP_DIND_SOCK_INSIDE` | the dedicated docker daemon |
 | `CP_LOCK_DIR` | lock files for subnets and lab ports shared by parallel runs |
 
-Pass the model name with `--model`. A different wire format needs its own proxy. The agent image runs Claude Code;
-another harness would need its own agent image and launch command in `run_task.py`.
+Pass the model name with `--model`. A different wire format needs its own proxy. The agent image runs Claude Code.
+Another harness would need its own agent image and launch command in `run_task.py`.
+For another Claude Code release, build both images with `--build-arg CC_VERSION=<version>` and the tag `:<version>`,
+then set `CP_CC_VERSION=<version>`. Report the harness name and version with your results.
