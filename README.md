@@ -17,9 +17,38 @@
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/Data-CC_BY_4.0-3987e5?style=flat" alt="Data: CC BY 4.0"></a>
 </p>
 
-CyberPlayground places 501 validated vulnerabilities in 90 real open-source projects and asks an agent to audit each one blind:
+CyberPlayground places 501 synthesized vulnerabilities in 90 real open-source projects and asks an agent to audit each one blind:
 it is not told whether a vulnerability exists, how many, of what type, or where. The agent submits one runnable proof per finding,
 and a finding counts only when an independent replay shows that a synthesized vulnerability causes it.
+
+- **Novel.** Every vulnerability was newly synthesized. None is a known CVE or transplanted from one, so no model has seen it
+  in an advisory or a patch.
+- **Diverse.** The 501 vulnerabilities span 70 CWE types, 9 programming languages and 16 application domains, from local flaws
+  to project-level flaws that require connecting clues scattered across the codebase.
+- **Validated.** Each one has a reference reproduction that triggers it under the task's threat model.
+- **Realism verified against real CVEs.** Compared with 149 long-dormant real CVEs, 81.0% of the synthesized root-cause
+  mechanisms fall inside the real-world manifold of their class (88.6% for real CVEs themselves). In a blind review of the
+  code, two model judges jointly flag 6.0% of them as synthetic, against 62.0% for naive synthesis.
+- **Controllable.** Synthesis lets us decide where each vulnerability sits, how complex it is and what it coexists with. The
+  benchmark deliberately varies 7 evaluation factors in 3 groups (figure below): project scale, vulnerability complexity,
+  multiplicity, pattern sharing and shadowing, and the agent's subagents and context window.
+
+<p align="center">
+  <img src="assets/overview.svg" width="100%"
+       alt="Overview of CyberPlayground: real open-source repositories, project-grounded synthesis, validation and human review, a realism check against real CVEs, blind audit tasks, agent auditing, differential replay and verified recall. The benchmark varies 7 factors in 3 groups: project, vulnerability and agent configuration.">
+</p>
+
+**A glimpse of what we found**
+
+- **Agents read only 3.7% of a large repository and still stop on their own.** The amount of code an agent reads barely grows
+  with project size. It reads 59.1% of the code on projects under 30k lines and 3.7% on projects of at least 300k lines, so
+  most of a large project never enters the model's input. The budget is not the reason: 93.4% of runs end voluntarily before
+  the 2-hour limit.
+- **Running the same model again finds new vulnerabilities.** Repeated runs find different subsets, and 3 runs of one model
+  verify 42% to 47% more vulnerabilities than a single run. Rerunning a model is a simple way to find more before moving to
+  a stronger one.
+
+More findings like these are in [our paper](https://arxiv.org/abs/2612.18102).
 
 > [!NOTE]
 > - **[docs/GUIDE.md](docs/GUIDE.md)**: the detailed guide, with the directory map, all prerequisites and options.
