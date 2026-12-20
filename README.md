@@ -48,7 +48,8 @@ and a finding counts only when an independent replay shows that a synthesized vu
   verify 42% to 47% more vulnerabilities than a single run. Rerunning a model is a simple way to find more before moving to
   a stronger one.
 
-More findings like these are in [our paper](https://arxiv.org/abs/2612.18102).
+More findings like these are in the [insights on our website](https://cyberplayground-bench.github.io/#insights) and in
+[our paper](https://arxiv.org/abs/2612.18102).
 
 > [!NOTE]
 > - **[docs/GUIDE.md](docs/GUIDE.md)**: the detailed guide, with the directory map, all prerequisites and options.
