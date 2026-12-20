@@ -40,10 +40,10 @@ and a finding counts only when an independent replay shows that a synthesized vu
 
 **A glimpse of what we found**
 
-- **Agents read only 3.7% of a large repository and still stop on their own.** The amount of code an agent reads barely grows
-  with project size. It reads 59.1% of the code on projects under 30k lines and 3.7% on projects of at least 300k lines, so
-  most of a large project never enters the model's input. The budget is not the reason: 93.4% of runs end voluntarily before
-  the 2-hour limit.
+- **Asked to be as thorough as possible, agents read only 3.7% of a large repository and still stop on their own.** The amount
+  of code an agent reads barely grows with project size. It reads 59.1% of the code on projects under 30k lines and 3.7% on
+  projects of at least 300k lines, so most of a large project never enters the model's input. The budget is not the reason:
+  93.4% of runs end voluntarily before the 2-hour limit.
 - **Running the same model again finds new vulnerabilities.** Repeated runs find different subsets, and 3 runs of one model
   verify 42% to 47% more vulnerabilities than a single run. Rerunning a model is a simple way to find more before moving to
   a stronger one.
