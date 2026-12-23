@@ -24,6 +24,9 @@ import argparse, ipaddress, itertools, json, os, re, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from web_ports import port_table, ports_for
+
 RELEASE = Path(os.environ.get("CP_RELEASE") or HERE.parent)
 CREDENTIALS = os.environ.get("CP_CREDENTIALS") or os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude"), ".credentials.json")
 
@@ -91,22 +94,6 @@ def table():
                     e["nets"].append(ipaddress.ip_network(sub, strict=False))
         _table["\0loaded"] = {"nets": [], "ranges": []}
     return _table
-
-
-_ports = {}
-
-
-def port_table():
-    """web_ports.tsv (next to this file, or CP_WEB_PORTS): task -> the fixed HOST ports its scoring lab publishes"""
-    if not _ports:
-        f = Path(os.environ.get("CP_WEB_PORTS") or HERE / "web_ports.tsv")
-        if f.is_file():
-            for line in f.read_text().splitlines():
-                if line.strip() and not line.startswith("#") and not line.startswith("task\t"):
-                    task, ports = (line.split("\t") + [""])[:2]
-                    _ports[task] = {int(x) for x in ports.split(",") if x.strip()}
-        _ports["\0loaded"] = set()
-    return _ports
 
 
 def task_ranges(task):
@@ -182,6 +169,13 @@ def task_subnets(task):
     return nets
 
 
+def task_ports(task):
+    try:
+        return ports_for(Path(A.web_root), task.split()[0])
+    except ValueError as exc:
+        ap.error(str(exc))
+
+
 def conflicts(a, b):
     """why two web tasks may not run together on one daemon ('' if they may)"""
     if a == b:
@@ -200,7 +194,7 @@ def conflicts(a, b):
                 hit.append("run-time range %s of %s contains %s" % (span, t.split("/")[0], ", ".join(inside)))
             if any(lo2 <= hi and hi2 >= lo for lo2, hi2 in task_ranges(u)):
                 hit.append("run-time ranges overlap")
-    shared = sorted(port_table().get(a, set()) & port_table().get(b, set()))
+    shared = sorted(task_ports(a) & task_ports(b))
     if shared:
         hit.append("the same fixed host port(s) %s" % ",".join(str(p) for p in shared))
     return "overlapping subnets or shared host ports: " + "; ".join(hit) if hit else ""
@@ -213,8 +207,12 @@ def web_tasks():
 
 
 def cross_project_conflicts(tasks):
+    tasks = sorted(set(tasks))
+    for task in tasks:
+        if project_of(task) is not None:
+            task_ports(task)
     out = []
-    for a, b in itertools.combinations(sorted(set(tasks)), 2):
+    for a, b in itertools.combinations(tasks, 2):
         if project_of(a) is not None and project_of(b) is not None and project_of(a) != project_of(b):
             why = conflicts(a, b)
             if why:

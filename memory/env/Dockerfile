@@ -16,6 +16,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && sed -i "s#http://archive.ubuntu.com/ubuntu/\?#https://snapshot.ubuntu.com/ubuntu/${SNAPSHOT}/#; s#http://security.ubuntu.com/ubuntu/\?#https://snapshot.ubuntu.com/ubuntu/${SNAPSHOT}/#" /etc/apt/sources.list.d/ubuntu.sources \
  && printf 'Acquire::Check-Valid-Until "false";\nAcquire::Retries "5";\n' > /etc/apt/apt.conf.d/99snapshot
 
+# Installing ca-certificates before switching to the snapshot may upgrade both
+# openssl and libssl3t64. Keep them in sync with the snapshot libssl-dev.
 # --allow-downgrades + explicit perl-base / libpcre2-8-0 pins: today's ubuntu:24.04 base image already carries newer ones than the pinned set.
 RUN apt-get update && apt-get install -y --no-install-recommends --allow-downgrades \
     ca-certificates=20260816ubuntu0.24.04.1 \
@@ -59,6 +61,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends --allow-downgra
     zlib1g-dev=1:1.3.dfsg-3.1ubuntu2.3 \
     libbz2-dev=1.0.8-5.1ubuntu0.1 \
     liblzma-dev=5.6.1+really5.4.5-1ubuntu0.4 \
+    libssl3t64=3.0.13-0ubuntu3.16 \
+    openssl=3.0.13-0ubuntu3.16 \
     libssl-dev=3.0.13-0ubuntu3.16 \
     libpng-dev=1.6.43-5ubuntu0.7 \
     libjpeg-dev=8c-2ubuntu11 \

@@ -18,7 +18,12 @@ Files: `run_task.py` (one task), `campaign.py` (many tasks, resumable), `proxy.p
   ```
 - Memory: the runner re-creates every workspace with `memory/tools/materialize` (it does not read the unpacked `prebuilt-memory/`), so sources are
   fetched on first use (`CP_MEM_PROXY`, cache in `CP_MEM_CACHE`; see `memory/README.md`). Grading follows `CP_MEM_PRIVATE` if it is set in the environment.
-- `web_ports.tsv` (next to `campaign.py`, or `CP_WEB_PORTS`) lists the fixed host ports each web task's scoring lab publishes; tasks of different projects that share one are never run together.
+- `web_ports.tsv` (next to `campaign.py`, or `CP_WEB_PORTS`) lists the fixed host ports each web task's scoring lab publishes; both the campaign and the runner use this mapping.
+  Use the union of the published host bindings of the active composed and clean branches, including auxiliary services.
+  When changing bindings, supply a TSV with `CP_WEB_PORTS`. Its rows override individual release entries.
+  For an unlisted local task both commands can infer
+  simple Compose bindings. Add a row for conditional, computed or otherwise complex bindings. An empty port column
+  explicitly declares that a task needs no fixed ports.
 - Docker-in-docker (optional, if the daemon lives in a container): `export CP_DIND=<container>` and `DOCKER_HOST=<its socket as seen from here>`; mount the release
   into that container at the same path. `CP_DIND_SOCK_INSIDE` / `CP_DIND_DOCKER_HOST` name the socket inside it and the daemon used to enter it. (To judge or
   start environments by hand on such a daemon, outside the runner, use `web/common/scripts/in_daemon.sh`, see `web/README.md` section 3.)
@@ -69,7 +74,9 @@ listed at start (`python3 runner/campaign.py --show-conflicts` prints them for a
 ## How limits and isolation are enforced
 - Agent container: non-root, read-only root, only the workspace mounted (`source/` read-only), fresh empty Claude Code config and home, web 4 vCPU / 8 GiB, memory 2 vCPU / 12 GiB,
   no oracle, grader or credentials. A private `--internal` network holds the app containers (web) and a sidecar that relays only to the model proxy (and runs the benchmark's receiver
-  for web). An isolation test from inside the container (public IPs, host ports and DNS closed; only app, receiver and proxy answer) gates every run.
+  for web). Before the agent starts, a one-shot helper with NET_ADMIN installs a prohibit route to the lane gateway in
+  the agent network namespace. The agent has no NET_ADMIN or NET_RAW. The sidecar uses a separate interface to reach the proxy.
+  A failed route installation stops the run. An isolation test from inside the container (public IPs, host ports and DNS closed; only app, receiver and proxy answer) gates every run.
 - Wall: the runner kills the container at the limit and collects `findings/`. Cap: the proxy counts `POST /v1/messages` (CLI retries count, sub-agents share it) and answers 403
   beyond it. Checkpoints: snapshots of `findings/` on each `final.json` change and cuts at 30/60/120 minutes **after launch** and at 100/250/500/1000/1500 turns (model requests);
   each cut records the snapshot in force, and a cut reached at the end is recorded with the end state. They are collected passively and never scored per cut.
@@ -86,3 +93,17 @@ listed at start (`python3 runner/campaign.py --show-conflicts` prints them for a
 Web app builds read `REGISTRY_PREFIX`, `PIP_INDEX_URL`, `NPM_REGISTRY`, `APT_MIRROR`, `BUILD_NETWORK_HOST` from the environment. `APT_MIRROR` is applied by each task's env script to the
 package sources of its base image, Ubuntu or Debian, so one value cannot suit both: set `CP_APT_MIRROR_UBUNTU` and `CP_APT_MIRROR_DEBIAN` (chosen by the task's base image) instead;
 a plain `APT_MIRROR` ending in `/debian` or `/ubuntu` is refused for a task of the other distribution.
+
+## Web scoring timeouts
+
+Set `CP_LAB_PORT_WAIT_S` for the port reservation wait and `CP_JUDGE_WEB_TIMEOUT_S`
+for each judge invocation, including all findings and members of a merged task.
+Both accept positive integer seconds (up to 9 digits) and default to 10800 (3 hours). For example,
+`CP_JUDGE_WEB_TIMEOUT_S=43200` allows 12 hours per invocation. These limits do
+not change the agent wall limit, project lock wait, trial count or scoring rule.
+
+On timeout the runner kills the judge process group inside its execution
+environment and attempts to stop each materialized lab before releasing the
+ports. Transport shutdown and cleanup can take extra time (15 seconds for
+the judge transport and up to 60 seconds per lab). Check the run log for
+failed stops, especially if Docker was unavailable.

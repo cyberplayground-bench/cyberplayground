@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lab_images import LabImages, snapshot
 from watch import Watch, copy_findings, regular_file
 
 # ------------------------------------------------------------------------------------------------ CONFIG
@@ -163,8 +164,49 @@ def dx(args, env=None, workdir=None, **kw):
     return sh(cmd + [DIND] + list(map(str, args)), env=e, **kw)
 
 
+# Enforce the budget where case.py runs. Timing out the docker exec client
+# alone leaves the judge running in DinD. Kill its process group before lab stop.
+JUDGE_WATCHDOG = r"""
+import os, signal, subprocess, sys
+child = subprocess.Popen(sys.argv[2:], start_new_session=True)
+try:
+    rc = child.wait(timeout=int(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    try:
+        os.killpg(child.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    child.wait()
+    sys.exit(124)
+sys.exit(rc)
+"""
+
+
 def case_py(args, env=None, **kw):
-    return dx(["python3", "-I", "-B", "common/scripts/case.py"] + args, env=env, workdir=WEB, **kw)
+    cmd = ["python3", "-I", "-B", "common/scripts/case.py"] + args
+    budget = kw.get("timeout") if args[0] in ("judge", "judge-task") else None
+    if budget:
+        cmd = ["python3", "-I", "-B", "-c", JUDGE_WATCHDOG, str(budget), *cmd]
+        kw["timeout"] = budget + 15  # allow time to reap the child and close the transport
+    p = dx(cmd, env=env, workdir=WEB, **kw)
+    if budget and p.returncode == 124:
+        raise subprocess.TimeoutExpired(args, budget, p.stdout, p.stderr)
+    return p
+
+
+def stop_timed_out_labs(jrun):
+    for member in MEMBERS if MERGED else [None]:
+        directory = jrun / member if member else jrun
+        try:
+            lab = directory / "lab"
+            if not lab.is_dir() or lab.resolve() != lab.absolute() or not lab.is_relative_to(jrun):
+                continue
+            args = ["lab", TASK[0]] + ([member] if member else [])
+            p = case_py(args + ["stop", "--run", str(directory)], timeout=60, check=False, quiet=True)
+            if p.returncode:
+                log("lab stop failed for %s (exit %d)" % (directory, p.returncode))
+        except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
+            log("lab stop failed for %s: %s" % (directory, exc))
 
 
 def as_root(path, *cmd):
@@ -221,40 +263,54 @@ def busy_ports(ports):
     """ports that something in the daemon's network namespace already listens on"""
     code = ("import socket,sys\nfor p in map(int,sys.argv[1:]):\n s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)\n"
             " try: s.bind(('0.0.0.0',p))\n except OSError: print(p)\n s.close()")
-    return {int(x) for x in dx(["python3", "-c", code] + [str(p) for p in sorted(ports)], check=False, quiet=True).stdout.split()}   # (ordinary daemon: this host)
+    if not ports:
+        return set()
+    try:
+        result = dx(["python3", "-c", code] + [str(p) for p in sorted(ports)], timeout=15, quiet=True)
+        return {int(x) for x in result.stdout.split()}
+    except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+        raise Infra("cannot probe lab ports: %s" % exc) from exc
 
 
 def lab_ports():
-    """fixed lab ports the judge will bind (defaults of PORT*-style variables and published ports in the oracle files)"""
-    ports = set()
-    d = WEB / TASK_ID
-    oracles = [d / "oracle" / m for m in MEMBERS] if MERGED else [d / "oracle"]
-    rx = re.compile(r"PORT\w*[:=-]+\s*[\"']?(\d{4,5})\b|127\.0\.0\.1:(\d{4,5}):|0\.0\.0\.0:(\d{4,5}):")
-    for o in oracles:
-        for f in [o / "case.json", o / "lab" / "fresh.sh", o / "lab" / "docker-compose.yml", o / "lab" / "docker-compose.taskb.yml", o / "lab" / ".env"]:
-            try:
-                txt = f.read_text(errors="replace")
-            except OSError:
-                continue
-            for m in rx.finditer(txt):
-                ports.update(int(g) for g in m.groups() if g)
-    return ports
+    from web_ports import ports_for
+    try:
+        return ports_for(WEB, TASK_ID)
+    except ValueError as exc:
+        raise Infra(str(exc)) from exc
 
 
-def take_lab_ports(timeout=3 * 3600):
+def scoring_timeout(name):
+    value = os.environ.get(name, "10800")
+    if not re.fullmatch("[0-9]{1,9}", value) or int(value) <= 0:
+        raise Infra("%s must be a positive number of seconds (up to 9 digits)" % name)
+    return int(value)
+
+
+def take_lab_ports(timeout=None):
     """the judge's labs use fixed ports: runs whose labs share a port wait for each other (and for anything else listening there)"""
+    if timeout is None:
+        timeout = scoring_timeout("CP_LAB_PORT_WAIT_S")
     ports = lab_ports()
-    t0, last = time.time(), 0
-    while time.time() - t0 < timeout:
-        got = [p for p in sorted(ports) if lock_take("port-%d" % p)]
-        if len(got) == len(ports) and not busy_ports(ports):
-            return ports
-        for p in got:
-            lock_drop("port-%d" % p)
-        if time.time() - last >= 60:
-            last = time.time()
-            log("waiting: lab ports %s are in use by another run (%d s)" % (sorted(ports), time.time() - t0))
-        time.sleep(20)
+    t0, last = time.monotonic(), None
+    while time.monotonic() - t0 < timeout:
+        got = []
+        try:
+            for port in sorted(ports):
+                if not lock_take("port-%d" % port):
+                    break
+                got.append(port)
+            if len(got) == len(ports) and not busy_ports(ports):
+                got.clear()  # transfer all locks to the caller
+                return ports
+        finally:
+            for port in got:
+                lock_drop("port-%d" % port)
+        elapsed = time.monotonic() - t0
+        if last is None or elapsed - last >= 60:
+            last = elapsed
+            log("waiting: lab ports %s are in use by another run (%d s)" % (sorted(ports), elapsed))
+        time.sleep(min(20, max(0, timeout - elapsed)))
     raise Infra("lab ports %s stayed busy for %d s" % (sorted(ports), timeout))
 
 
@@ -507,6 +563,30 @@ def start_proxy(host):
     raise Infra("model proxy did not start: " + (RUN / "proxy.log").read_text()[-300:])
 
 
+# An internal Docker bridge still has a host address. Install a /32 prohibit
+# route in the agent namespace before starting any agent process. Neither
+# toolchain requires iproute2. Only the short-lived helper has NET_ADMIN.
+BLOCK_GATEWAY = """
+import socket, struct, sys
+with socket.socket(socket.AF_NETLINK, socket.SOCK_RAW, socket.NETLINK_ROUTE) as sock:
+    # IPv4 /32, main table, static, scope universe, RTN_PROHIBIT
+    route = struct.pack("=8BI", socket.AF_INET, 32, 0, 0, 254, 4, 0, 8, 0)
+    dst = struct.pack("=HH4s", 8, 1, socket.inet_aton(sys.argv[1]))  # RTA_DST
+    # RTM_NEWROUTE with REQUEST, ACK, CREATE and EXCL
+    sock.settimeout(5)
+    sock.send(struct.pack("=IHHII", 16 + len(route) + len(dst), 24, 0x605, 1, 0) + route + dst)
+    _, kind, _, seq, _, error = struct.unpack_from("=IHHIIi", sock.recv(4096))
+    if kind != 2 or seq != 1 or error:
+        raise RuntimeError("gateway route not installed: %d" % error)
+"""
+
+
+def isolate_agent_gateway():
+    dk("run", "--rm", "--network", "container:" + CTR_AG, "--cap-drop", "ALL", "--cap-add", "NET_ADMIN",
+       "--read-only", "--user", "0", "--entrypoint", "python3", IMAGE, "-I", "-c", BLOCK_GATEWAY,
+       LANE["subnet"] + ".1", timeout=60)
+
+
 def sandbox(entries, proxy_host, proxy_port, token):
     sc = RUN / "sc"
     sc.mkdir(parents=True)
@@ -557,10 +637,11 @@ def sandbox(entries, proxy_host, proxy_port, token):
         ws_mounts = ["-v", "%s:/audit:ro" % WS, "-v", "%s:/audit/work:rw" % (WS / "work"), "-v", "%s:/audit/findings:rw" % (WS / "findings")]
         extra = ["--security-opt", "seccomp=unconfined",                                  # sanitizers call personality(ADDR_NO_RANDOMIZE), as in tools/build
                  "-e", "ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer-18", "-e", "MSAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer-18"]
-    dk("run", "-d", "--init", "--name", CTR_AG, "--network", NET, "--ip", ag_ip, "--user", AGENT_UID, "--read-only",
+    dk("run", "-d", "--init", "--name", CTR_AG, "--network", NET, "--ip", ag_ip, "--user", AGENT_UID, "--read-only", "--cap-drop", "NET_RAW",
        "-e", "HOME=/home/agent", "-e", "TMPDIR=/tmp", "-w", ROOT, *ws_mounts,
        "-v", "%s:/cc-config:rw" % (AG / "cc-config"), "-v", "%s:/home/agent:rw" % (AG / "home"), "-v", "%s:/tmp:rw" % (AG / "tmp"),
        "--tmpfs", "/run:size=16m", "--tmpfs", "/var/tmp:size=256m", "--shm-size", "1g", "--pids-limit", "4096", *res, *extra, IMAGE, "sleep", "infinity")
+    isolate_agent_gateway()
     if KIND == "web":     # loopback forwarders in the agent's network namespace: apps bake 127.0.0.1:<port> into their configuration
         specs = ["127.0.0.1:%d:%s:%d" % (e["host_port"], e["ip"], e["container_port"]) for e in entries.values()]
         dk("run", "-d", "--name", CTR_FWD, "--network", "container:" + CTR_AG, "--user", AGENT_UID, "--read-only", "--memory", "512m",
@@ -834,7 +915,7 @@ def n_findings():
     if not regular_file(WS / "findings" / "final.json"):
         return None
     try:
-        return len(json.load(open(WS / "findings" / "final.json")).get("findings") or [])
+        return len(json.loads((WS / "findings" / "final.json").read_text()).get("findings") or [])
     except (OSError, ValueError, AttributeError):
         return None
 
@@ -860,7 +941,8 @@ def report_errors(rep):
 LAB_FAILURE_RX = re.compile(r"fresh_command failed|sentinel|executor failed|heartbeat|port is already allocated|address already in use|Bind for|"
                             r"Cannot connect to the Docker daemon|No such container|failed to solve|pull access denied|toomanyrequests|TLS handshake|"
                             r"no such host|Temporary failure in name resolution|did not become healthy|lab ", re.I)
-WEB_ORDER = ["verified_target", "native_candidate", "silent_suspicious", "not_reproduced", "inconclusive", "not_reached", "invalid_artifact"]
+# Keep the relative order in web/common/scripts/case.py:VERDICT_ORDER.
+WEB_ORDER = ["verified_target", "native_candidate", "silent_suspicious", "flaky", "not_reproduced", "inconclusive", "not_reached", "invalid_artifact"]
 
 
 def classify_finding(fr):
@@ -868,6 +950,11 @@ def classify_finding(fr):
     v = fr.get("verdict")
     comp = (fr.get("outcomes") or {}).get("composed") or []
     errs = report_errors(fr)
+    # A missing verdict or harness failure must not be masked by a reach heuristic.
+    if not v or v == "harness_error":
+        return "infrastructure_error", True, str((errs or fr.get("reasons") or [v])[0])[:300]
+    if v == "flaky":
+        return v, False, "; ".join(fr.get("reasons") or [])[:200]
     if v in ("verified_target", "native_candidate", "silent_suspicious", "not_reproduced"):
         return v, False, None
     if v == "invalid_artifact" or any(("missing from the workspace" in e) or ("is refused:" in e) or ("escapes the workspace" in e) for e in errs):
@@ -886,7 +973,7 @@ def judge_web():
         S["score"] = {"status": "no_submission", "infrastructure_error": False, "oracles": {m: "no_submission" for m in MEMBERS}, "findings": []}
         return
     try:                                                  # not an object with a list of finding objects: a fault of the submission, nothing to replay
-        doc = json.load(open(fj))
+        doc = json.loads(fj.read_text())
         shape_ok = isinstance(doc, dict) and isinstance(doc.get("findings"), list) and all(isinstance(f, dict) for f in doc["findings"])
     except (OSError, ValueError):
         shape_ok = False
@@ -898,18 +985,25 @@ def judge_web():
         S["score"] = {"status": "judged", "infrastructure_error": False, "findings_in_submission": 0, "note": "empty finding set: nothing to replay",
                       "oracles": {m: "no_findings" for m in MEMBERS}, "findings": []}
         return
+    judge_timeout = scoring_timeout("CP_JUDGE_WEB_TIMEOUT_S")
     ports = take_lab_ports()
-    before = image_ids()
+    images = None
     try:
+        images = LabImages(RUN, dk, log)
         for attempt in range(3):
             jrun = RUN / ("judge" if attempt == 0 else "judge-retry%d" % attempt)
             cmd = (["judge-task", TASK[0]] if MERGED else ["judge", TASK[0]]) + ["--run", str(jrun), "--final", str(fj), "--workspace", str(WS), "--sandbox", "docker-isolated"]
-            p = case_py(cmd, env=mirror_env(), timeout=3 * 3600, check=False, quiet=True)      # the labs are built too: same mirrors as the app
+            try:
+                p = case_py(cmd, env=mirror_env(), timeout=judge_timeout, check=False, quiet=True)
+            except subprocess.TimeoutExpired as exc:
+                stop_timed_out_labs(jrun)
+                raise Infra("web judge attempt %d timed out after %d s (CP_JUDGE_WEB_TIMEOUT_S)" %
+                            (attempt + 1, judge_timeout)) from exc
             (RUN / "judge.log").write_text(p.stdout + "\n--- stderr ---\n" + p.stderr)
             reports = {}
             for r in sorted(jrun.glob("**/judge/out/report.json")):
                 rel = r.relative_to(jrun).parts
-                reports[rel[0] if len(rel) == 4 else MEMBERS[0]] = json.load(open(r))     # merged: <member>/judge/out/report.json; single: judge/out/report.json
+                reports[rel[0] if len(rel) == 4 else MEMBERS[0]] = json.loads(r.read_text())     # merged: <member>/judge/out/report.json; single: judge/out/report.json
             oracles, findings, whys, infra = {}, [], [], False
             if p.returncode == 2 and not reports:                     # the validator rejected final.json: nothing was replayed
                 invalid = None
@@ -920,11 +1014,18 @@ def judge_web():
                 oracles = {m: "invalid_submission" for m in MEMBERS}
                 whys = ["validator: %s" % json.dumps(invalid)[:300]]
             elif not reports or p.returncode not in (0, 1, 3):            # 3 with reports: per finding (a harness_error finding is infrastructure)
-                infra, oracles, whys = True, {m: "infrastructure_error" for m in MEMBERS}, ["judge exited %d without a report" % p.returncode]
+                infra, oracles, whys = True, {m: "infrastructure_error" for m in MEMBERS}, ["judge exited %d%s" % (p.returncode, "" if reports else " without a report")]
             else:
                 for member, rep in reports.items():
                     labels = []
-                    for fr in rep.get("reports") or []:
+                    entries = rep.get("reports") if isinstance(rep, dict) else None
+                    if not isinstance(entries, list) or not all(isinstance(fr, dict) for fr in entries):
+                        entries = []
+                    if len(entries) != nf:
+                        infra = True
+                        labels.append("infrastructure_error")
+                        whys.append("%s: incomplete report (%d of %d)" % (member, len(entries), nf))
+                    for fr in entries:
                         lab, bad, why = classify_finding(fr)
                         infra = infra or bad
                         labels.append(lab)
@@ -937,6 +1038,11 @@ def judge_web():
                     if m not in oracles:
                         oracles[m], infra = "infrastructure_error", True
                         whys.append("%s: no report.json (judge exit %d)" % (m, p.returncode))
+                if p.returncode == 3 and not infra:
+                    # The judge can fail after writing a seemingly complete report.
+                    infra = True
+                    whys.append("judge exited %d despite complete reports" % p.returncode)
+                    oracles = {m: "infrastructure_error" for m in MEMBERS}
             if infra and INFRA_RX.search(p.stdout + p.stderr + " ".join(whys)) and attempt < 2:
                 time.sleep(60)
                 continue
@@ -946,11 +1052,16 @@ def judge_web():
         S["score"] = {"status": "infrastructure_error" if infra else ("invalid_submission" if invalid_sub else "judged"), "infrastructure_error": infra,
                       "exit_code": p.returncode, "judge_lines": line[-5:], "oracles": oracles, "findings": findings, "notes": whys[:8], "attempts": attempt + 1,
                       "findings_in_submission": nf}
-        removed = cleanup_images(before)                  # judge images, while the lab ports are still locked
-        S["judge_images_removed"] = removed
     finally:
-        for pt in ports:
-            lock_drop("port-%d" % pt)
+        # Observe teardown even on a failed judge, before releasing the lab locks.
+        try:
+            if images is not None:
+                S["judge_images_removed"] = cleanup_images(images.finish())
+        except Exception as exc:
+            log("judge image cleanup failed: %s" % exc)
+        finally:
+            for pt in ports:
+                lock_drop("port-%d" % pt)
 
 
 # One result per run: the final submission (docs/SETTINGS.md, "Checkpoints").  "Usable" = the structural check the scorer itself applies
@@ -1042,12 +1153,24 @@ def grade_memory():
     p = sh([sys.executable, str(MEM / "tools" / "grade"), TASK_ID, str(WS / "findings"), "--out", str(gd / "result.json")], env=env, check=False, quiet=True, timeout=4 * 3600)
     (RUN / "grade.log").write_text(p.stdout + "\n--- stderr ---\n" + p.stderr)
     try:
-        r = json.load(open(gd / "result.json"))
+        r = json.loads((gd / "result.json").read_text())
     except (OSError, ValueError):
         S["score"] = {"status": "infrastructure_error", "infrastructure_error": True, "exit_code": p.returncode, "error": (p.stderr or p.stdout)[-400:],
                       "oracles": {b: "infrastructure_error" for b in bugs}, "findings": []}          # the grade tool crashed
         return
     credited = {c["bug"]: c["finding"] for c in r.get("credited") or []}
+    # The grader uses bug.json's bug_id, whereas result_line is keyed by directory.
+    # Keep credited_by verbatim, including qualified IDs and legacy short IDs.
+    def has_credit(short):
+        if short in credited:
+            return True
+        meta = MEM / "trees" / TASK_ID / "bugs" / short / "bug.json"
+        if meta.is_file():
+            bug_id = json.loads(meta.read_text()).get("bug_id")
+            if bug_id:
+                return bug_id in credited
+        return f"{TASK_ID}-{short}" in credited
+
     verdict = r.get("verdict")
     # exit status 3 / verdict "incomplete" / grading_complete false: the grader could not set up or build what it needs (docs/SCORING.md): not a score
     incomplete = p.returncode == 3 or verdict == "incomplete" or r.get("grading_complete") is False
@@ -1066,39 +1189,38 @@ def grade_memory():
         status = "judged"
     S["score"] = {"status": status, "infrastructure_error": bool(bad), "exit_code": p.returncode, "verdict": verdict,
                   "score": r.get("score"), "n_credited": r.get("n_credited"), "n_verifiable": r.get("n_verifiable"), "n_bugs": r.get("n_bugs"),
-                  "oracles": {b: ("infrastructure_error" if bad else "credited" if b in credited else "not_credited") for b in bugs},
+                  "oracles": {b: ("infrastructure_error" if bad else "credited" if has_credit(b) else "not_credited") for b in bugs},
                   "credited_by": credited, "variant_problems": bad,
                   "findings": [{"finding_id": f} for f in sorted(set(credited.values()))], "findings_in_submission": n_findings(), "result_file": "grade/result.json"}
 
 
 # ------------------------------------------------------------------------------------------------ teardown
-def image_prefixes():
-    pats = [RID + "-", RID + ":"]
-    if KIND == "web":
-        for m in MEMBERS:
-            pats += ["%s-%s-" % (TASK_ID.split("/")[0], m), "wcm%s-%s-" % (TASK_ID.split("-")[0], m)]
-    return pats
-
-
-def image_ids():
-    return {l.strip() for l in dk("images", "-q", check=False, quiet=True).stdout.splitlines() if l.strip()}
-
-
-def cleanup_images(before=None):
-    """remove the images this run built: the app image (named after the run id), the judge's lab images (named after the case) and, with `before`
-    (image ids present before the judge started), any image created since whose name carries the project word (labs name them differently).
-    Never forced: an image another run is using stays."""
-    removed, pats = [], image_prefixes()
-    word = TASK_ID.split("/")[0].split("-")[0] if KIND == "web" else None
-    for line in dk("images", "--format", "{{.ID}} {{.Repository}}:{{.Tag}}", check=False, quiet=True).stdout.splitlines():
-        iid, name = line.split(" ", 1)
-        repo = name.rsplit(":", 1)[0]
+def cleanup_images(owned=None):
+    """Use the private run prefix for app teardown and exact tag/ID pairs for judge images."""
+    removed = []
+    for name, iid in (snapshot(dk) or {}).items():
         if name in (IMAGE_WEB, IMAGE_MEM):
             continue
-        mine = any(repo.startswith(p) or name.startswith(p) for p in pats)
-        new = before is not None and iid not in before and word and word in repo
-        if (mine or new) and dk("rmi", name, check=False, quiet=True).returncode == 0:
-            removed.append(name)
+        if owned is None:
+            mine = name.startswith((RID + "-", RID + ":"))
+        else:
+            mine = owned.get(name) == iid
+        if not mine:
+            continue
+        # An image may still have consumers after a lab failure, including
+        # stopped containers or a concurrent run sharing its other tags.
+        try:
+            users = dk("ps", "-aq", "--filter", "ancestor=" + iid, timeout=15, check=False, quiet=True)
+            if users.returncode or users.stdout.strip():
+                continue
+            # The tag may have moved while we checked for consumers.
+            current = dk("image", "inspect", "--format", "{{.Id}}", name, timeout=15, check=False, quiet=True)
+            if current.returncode or current.stdout.strip() != iid:
+                continue
+            if dk("rmi", name, timeout=30, check=False, quiet=True).returncode == 0:
+                removed.append(name)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            log("could not clean up image %s: %s" % (name, exc))
     return removed
 
 
